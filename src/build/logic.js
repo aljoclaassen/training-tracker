@@ -2360,10 +2360,15 @@ function normaliseState(raw, today){
 // Takes the state and today. Starts Upper, Lower, Push, Pull, Legs as the plan to follow from this week:
 // its own slot and its own one-plan cycle. Heavy Duty, Powerbuilding and the block cycle are not touched.
 // Changes state in place.
+// Rules: started on a Saturday or Sunday, the plan begins the coming Monday; on a weekday, this week, and the
+// days already gone by are not asked about as missed days.
 function startUl(state, today){
-  const week = mondayOf(today);
+  const dow = dayOfWeek(today), week = dow >= 6 ? addDays(mondayOf(today), 7) : mondayOf(today);
   if (!state.ulCycle) state.ulCycle = {start: week, first: "ul", only: "ul", lengths: []};
-  if (!state.ul) state.ul = freshSlot(week);
+  if (!state.ul){
+    state.ul = freshSlot(week);
+    if (dow < 6) for (let n = 1; n < dow; n++) state.ul.ui.dismissedMiss[n] = true;
+  }
   state.activePlan = "ul";
   return state;
 }

@@ -56,3 +56,18 @@ with sync_playwright() as p:
     check("no page errors", not errs, errs)
     b.close()
 print("FAILS", fails)
+# Starting mid-week or at the weekend (added in the release slice)
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.clock.install(time=datetime.datetime(2026, 12, 9, 9, 0, 0))   # Wednesday
+    pg.goto(URL); pg.evaluate("localStorage.clear()"); pg.reload(); pg.click("#button-setup-ul"); pg.wait_for_timeout(300)
+    check("started on Wednesday: this week", pg.evaluate("state.ul.weekStart") == "2026-12-07")
+    check("no missed-day prompt for Monday and Tuesday", pg.evaluate("() => { const c = ctx(); return unansweredDay(c.slot, c.sessions, c.today); }") is None)
+    pg.clock.set_system_time(datetime.datetime(2026, 12, 11, 20, 0, 0)); pg.reload()
+    check("Thursday missed is still asked on Friday evening", (pg.evaluate("() => { const c = ctx(); const d = unansweredDay(c.slot, c.sessions, c.today); return d && d.n; }")) == 3)
+    pg.evaluate("localStorage.clear()"); pg.clock.set_system_time(datetime.datetime(2026, 12, 6, 18, 0, 0)); pg.reload(); pg.click("#button-setup-ul"); pg.wait_for_timeout(300)
+    check("started on a Sunday: begins the coming Monday", pg.evaluate("[state.ul.weekStart, ctx().now.before]") == ["2026-12-07", True])
+    check("no page errors (mid-week starts)", not errs, errs)
+    b.close()
+print("FAILS", fails)
