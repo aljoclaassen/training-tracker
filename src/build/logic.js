@@ -102,7 +102,8 @@ function blockLength(cycle, b){
   return n >= 0 && n <= CONFIG.maxBlockWeeks ? n : CONFIG.blockWeeks;
 }
 // Takes the cycle and a block index. Returns the block's plan id.
-function blockPlan(cycle, b){ return b % 2 === 0 ? cycle.first : otherPlan(cycle.first); }
+// A cycle with "only" set (Upper, Lower, Push, Pull, Legs) runs that one plan in every block.
+function blockPlan(cycle, b){ return cycle.only || (b % 2 === 0 ? cycle.first : otherPlan(cycle.first)); }
 // Takes the cycle and a block index. Returns {at, pbWeeks}: weeks before the block, and how many were powerbuilding.
 function blockOffset(cycle, b){
   let at = 0, pbWeeks = 0;
@@ -369,6 +370,7 @@ function variantFor(planId, item, variantId){
 //   to two sets in fortnight 3, easy bike gains 5 minutes in fortnight 2, sprints stop in fortnight 3,
 //   and test week replaces Days 1 to 3 with test singles, Day 4 with stretching and bike, Day 5 with rest.
 function buildSession(planId, dayN, week, variantChoice){
+  if (planId === "ul") return buildUlSession(dayN, week, variantChoice);
   return planId === "hd" ? buildHdSession(dayN, variantChoice, week) : buildPbSession(dayN, week, variantChoice);
 }
 
@@ -385,6 +387,22 @@ function applyHdEasy(groups, dayN){
   }));
 }
 
+// Heavy Duty style. Takes the plan holding the item (Heavy Duty, or Upper, Lower, Push, Pull, Legs), the plan item,
+// the day number and the chosen variation (or null). Returns the session item: warm-up rows with their
+// percentages, then the working rows. Rule: the built item's plan is "hd", so every Heavy Duty rule applies to it.
+function hdBuiltItem(plan, item, dayN, v){
+  const labels = (v && v.rows) || item.rows || parseRows(item.sets);
+  const reps = (v && v.reps) || item.reps, pcts = planPercents({reps: reps});
+  return {
+    id: item.id, plan: "hd", day: dayN, name: item.name, pair: item.pair || null, kind: "hd", log: "hd", equip: item.equip,
+    setsText: v && v.rows ? plainSets(rowsToSets(v.rows) || item.sets) : plainSets(item.sets), repsText: reps, leftText: "", rest: item.rest, notes: item.notes, swap: "",
+    tag: item.tag || "", optional: !!item.optional, counted: !item.optional, skipped: false,
+    variants: item.variants ? plan.variants[item.variants] : null, variant: v ? v.id : null, unitHint: v && v.unit ? v.unit : null,
+    rows: labels.map((label, i) => ({label: label, role: /^Warm-up/.test(label) ? "warm" : "work", pct: pcts[i] != null ? pcts[i] : null})),
+    repMin: null, repMax: null, reps: reps, sourceSets: item.sets
+  };
+}
+
 function buildHdSession(dayN, variantChoice, week){
   const plan = PROGRAMME.plans.hd, day = plan.days.filter(d => d.n === dayN)[0];
   const easy = !!(week && week.easy);
@@ -393,17 +411,7 @@ function buildHdSession(dayN, variantChoice, week){
   day.groups.forEach(g => {
     let current = null, titled = false;
     g.items.forEach(item => {
-      const v = variantFor("hd", item, variantChoice[item.id]);
-      const labels = (v && v.rows) || item.rows || parseRows(item.sets);
-      const reps = (v && v.reps) || item.reps, pcts = planPercents({reps: reps});
-      const built = {
-        id: item.id, plan: "hd", day: dayN, name: item.name, pair: item.pair || null, kind: "hd", log: "hd", equip: item.equip,
-        setsText: v && v.rows ? plainSets(rowsToSets(v.rows) || item.sets) : plainSets(item.sets), repsText: reps, leftText: "", rest: item.rest, notes: item.notes, swap: "",
-        tag: item.tag || "", optional: !!item.optional, counted: !item.optional, skipped: false,
-        variants: item.variants ? plan.variants[item.variants] : null, variant: v ? v.id : null, unitHint: v && v.unit ? v.unit : null,
-        rows: labels.map((label, i) => ({label: label, role: /^Warm-up/.test(label) ? "warm" : "work", pct: pcts[i] != null ? pcts[i] : null})),
-        repMin: null, repMax: null, reps: reps, sourceSets: item.sets
-      };
+      const built = hdBuiltItem(plan, item, dayN, variantFor("hd", item, variantChoice[item.id]));
       // Consecutive items with the same pair letter (A1 + A2) form one superset block; the block carries the group's title once
       const letter = item.pair ? item.pair.charAt(0) : null;
       if (letter && current && current.pair === letter) current.items.push(built);
@@ -482,6 +490,78 @@ function buildPbSession(dayN, week, variantChoice){
     else { current = {title: null, pair: letterOf, items: [it]}; session.groups.push(current); }
   });
   return session;
+}
+
+// Upper, Lower, Push, Pull, Legs. Takes a day number, the week (from weekInfo) and {exerciseId: variationId}.
+// Returns the session. Rules: each exercise is built in its own style. "hd" exercises are Heavy Duty items
+// (warm-ups, one set to failure, every Heavy Duty rule); "strength" exercises are built by ulStrengthItem.
+// Consecutive exercises with the same pair letter form one superset block. The same every week.
+function buildUlSession(dayN, week, variantChoice){
+  const plan = PROGRAMME.plans.ul, day = plan.days.filter(d => d.n === dayN)[0];
+  const easy = !!(week && week.easy);
+  if (!day || day.rest) return {plan: "ul", n: dayN, title: day ? day.title : "Rest", time: "", timeEstimated: false, intro: "", notes: [], rest: true, groups: [], easy: easy};
+  const items = day.items.map(item => {
+    if (item.style !== "hd") return ulStrengthItem(item, dayN);
+    const it = hdBuiltItem(plan, item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
+    it.swap = item.swap || "";
+    return it;
+  });
+  const groups = [];
+  let current = null;
+  items.forEach(it => {
+    const letter = it.pair ? it.pair.charAt(0) : null;
+    if (letter && current && current.pair === letter) current.items.push(it);
+    else { current = {title: null, pair: letter, items: [it]}; groups.push(current); }
+  });
+  return {plan: "ul", n: dayN, title: day.title, time: day.time || hdSessionTime(groups), timeEstimated: !day.time, intro: "",
+    notes: [], rest: false, groups: groups, easy: easy};
+}
+
+// Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item.
+// Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "top" exercise
+//   (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage
+//   lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
+function ulStrengthItem(item, dayN){
+  const out = {
+    id: item.id, plan: "pb", ul: true, day: dayN, name: item.name, pair: item.pair || null, kind: item.kind === "top" ? "ultop" : "accessory", log: item.log,
+    equip: item.equip, setsText: item.sets || "", leftText: item.left || "", rest: item.rest || "", notes: item.notes || "",
+    swap: item.swap || "", tag: "", optional: false, counted: true, skipped: false, variants: null, variant: null, unitHint: null,
+    rows: [], repMin: item.repMin != null ? item.repMin : null, repMax: item.repMax != null ? item.repMax : null,
+    backoffPct: null, lift: null, checklist: null, rule: item.rule || null, swapNote: "", addKg: item.addKg || null
+  };
+  if (item.kind === "top"){
+    const bo = item.backoff || {sets: 0};
+    out.repMin = item.topRepMin; out.repMax = item.topRepMax; out.backoffPct = bo.pct || null;
+    out.setsText = "Ramp, top set of " + item.topReps + (bo.sets ? ", then " + bo.sets + " × " + bo.reps + " " + (bo.label || "back-off").toLowerCase() : "");
+    out.leftText = item.left + " left";
+    out.rows = [{label: "Top set", role: "top", reps: item.topReps, left: item.left}];
+    for (let i = 0; i < (bo.sets || 0); i++) out.rows.push({label: (bo.label || "Back-off") + (bo.sets > 1 ? " " + (i + 1) : ""), role: "backoff", reps: bo.reps, left: item.left});
+    return out;
+  }
+  const reps = out.repMin === out.repMax ? String(out.repMin) : out.repMin + "–" + out.repMax;
+  for (let i = 0; i < (item.setCount || 1); i++) out.rows.push({label: "Set " + (i + 1), role: "set", reps: reps, left: out.leftText});
+  return out;
+}
+
+// Upper, Lower, Push, Pull, Legs top set. Takes the item, last time's top set and the unit. Returns {text, kg, reps}.
+// Rules (the programme's top-set check, by reps left on last time's top set):
+//   top of the range (5) with the planned reps left or more, or 4+ left → add the exercise's step (2.5 kg upper
+//   body, 5 kg squat and hex bar; 1 plate on machines); 0 left or below the range → 5% lighter;
+//   otherwise same weight, one more rep. No reps left noted → same weight, note them.
+function ulTopTarget(item, last, unit){
+  if (!last || !isLogged(last)) return {text: "", kg: null};
+  const kg = Number(last.kg) || 0, reps = Number(last.reps) || 0, planned = parseLeft(item.rows[0].left), max = item.repMax, min = item.repMin;
+  const add = unit === "plates" ? 1 : (item.addKg || CONFIG.kgStep);
+  if (!(kg > 0)) return {text: "Aim for " + Math.min(max, reps + 1) + " reps with " + item.rows[0].left + " left.", kg: null, reps: Math.min(max, reps + 1)};
+  if (last.left === "" || last.left == null) return {text: fmtLoad(kg, unit) + " × " + reps + ". Note your reps left.", kg: kg, reps: reps};
+  const left = Number(last.left);
+  if ((reps >= max && left >= planned.min) || left >= planned.max + 2) return {text: "Add " + fmtLoad(add, unit) + ": " + fmtLoad(kg + add, unit) + " × " + min + "–" + max + ", " + item.rows[0].left + " left.", kg: kg + add, reps: min};
+  if (left <= 0 || reps < min){
+    const down = unit === "plates" ? Math.max(1, kg - 1) : Math.max(0, roundKg(kg * 0.95));
+    return {text: "Last time was too heavy. Use " + fmtLoad(down, unit) + " × " + min + "–" + max + ", " + item.rows[0].left + " left.", kg: down, reps: min};
+  }
+  const aim = Math.min(max, reps + 1);
+  return {text: "Same weight: " + fmtLoad(kg, unit) + " × " + aim + ", " + item.rows[0].left + " left.", kg: kg, reps: aim};
 }
 
 // Powerbuilding easy week. Takes a session item built with the first block's settings. Changes it in place.
@@ -1731,6 +1811,7 @@ function rowTarget(item, i, a){
         kg: Number(p.kg), reps: Number(p.reps), from: "partner"};
     return own;
   }
+  if (row.role === "top" && item.kind === "ultop") return ulTopTarget(item, lastSet, a.unit);
   if (row.role === "top"){
     const lastDate = a.last ? (a.last.fromHistory ? a.last.histDate : a.lastWeekStart) : null;
     return topSetCheck(nextTopSet(item.lift, lastSet, plannedTopLeft(a.cycle, lastDate), row.reps, a.unit), row, lastSet, a.unit);
@@ -2123,14 +2204,14 @@ function freshSlot(weekStart){
 }
 // Takes the whole state and a plan id. Returns that plan's slot.
 // Rule: Heavy Duty lives at the top level, exactly where version 1 kept it; powerbuilding lives in state.pb.
-function slotOf(state, plan){ return plan === "pb" ? state.pb : state; }
+function slotOf(state, plan){ return plan === "pb" ? state.pb : plan === "ul" ? state.ul : state; }
 
 // Takes whatever was stored (or null) and today. Returns a complete, current state.
 // Rules: version 1 data loads unchanged; moved calf ids are renamed; missing parts are added.
 function normaliseState(raw, today){
   const base = Object.assign(freshSlot(laterOf(CONFIG.defaultCycleStart, mondayOf(today))), {
     ui: {tab: "train", day: 1, varOpen: false, dismissedMiss: {}, helpSeen: false, planView: null, openEx: null, finder: {}},
-    cycle: null, pb: null
+    cycle: null, pb: null, ul: null, ulCycle: null, activePlan: null
   });
   const s = raw && typeof raw === "object" && typeof raw.entries === "object" ? raw : {};
   const st = Object.assign(base, s, {ui: Object.assign(base.ui, s.ui || {})});
@@ -2170,11 +2251,30 @@ function normaliseState(raw, today){
     if (e) Object.keys(e).slice(0, 2000).forEach(k => { if (/^\d{1,4}$/.test(k) && typeof e[k] === "boolean") clean[k] = e[k]; });
     if (Object.keys(clean).length) st.cycle.easy = clean; else delete st.cycle.easy;
   }
+  // Upper, Lower, Push, Pull, Legs: its own slot and its own one-plan cycle; the block cycle above is left alone
+  if (st.activePlan !== "ul") st.activePlan = null;
+  if (st.ul && typeof st.ul === "object"){
+    st.ul = Object.assign(freshSlot(st.ul.weekStart || mondayOf(today)), st.ul);
+    st.ul.ui = Object.assign({dismissedMiss: {}}, st.ul.ui || {});
+  } else st.ul = null;
+  const uc = objOr(st.ulCycle, null);
+  st.ulCycle = uc && parseISO(uc.start) ? {start: mondayOf(uc.start), first: "ul", only: "ul", lengths: [], easy: uc.easy} : null;
+  if (st.ulCycle && !objOr(st.ulCycle.easy, null)) delete st.ulCycle.easy;
   if (st.pb && typeof st.pb === "object"){
     st.pb = Object.assign(freshSlot(st.pb.weekStart || mondayOf(today)), st.pb);
     st.pb.ui = Object.assign({dismissedMiss: {}}, st.pb.ui || {});
   }
   return st;
+}
+// Takes the state and today. Starts Upper, Lower, Push, Pull, Legs as the plan to follow from this week:
+// its own slot and its own one-plan cycle. Heavy Duty, Powerbuilding and the block cycle are not touched.
+// Changes state in place.
+function startUl(state, today){
+  const week = mondayOf(today);
+  if (!state.ulCycle) state.ulCycle = {start: week, first: "ul", only: "ul", lengths: []};
+  if (!state.ul) state.ul = freshSlot(week);
+  state.activePlan = "ul";
+  return state;
 }
 // Takes the state and today. Adds the powerbuilding slot once the cycle is known. Changes state in place.
 function ensurePbSlot(state, today){

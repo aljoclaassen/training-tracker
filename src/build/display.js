@@ -78,7 +78,7 @@ function todayISO(){ return toISO(new Date()); }
 const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // A word the user can tap for a one-line explanation
 function term(key, label){ return '<button type="button" class="term" data-term="' + key + '">' + esc(label) + "</button>"; }
-const PLAN_NAMES = {hd: PROGRAMME.plans.hd.name, pb: PROGRAMME.plans.pb.name};
+const PLAN_NAMES = {hd: PROGRAMME.plans.hd.name, pb: PROGRAMME.plans.pb.name, ul: PROGRAMME.plans.ul.name};
 
 /* ---------- 3.2 State, saving and context ---------- */
 // Runs an extra (hints, guides) that must never stop the page drawing. On an error: reports it, returns fallback.
@@ -96,7 +96,10 @@ function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { if (!storageSave(state)){ storageOK = false; renderStorageWarning(); } }, CONFIG.saveDelayMs);
 }
-function cycleOf(){ return state.cycle || {start: CONFIG.defaultCycleStart, first: CONFIG.defaultFirstPlan}; }
+// True when there is a plan to show: the block cycle is set up, or Upper, Lower, Push, Pull, Legs is the plan followed.
+function planReady(){ return !!state.cycle || (state.activePlan === "ul" && !!state.ulCycle); }
+// The cycle the app runs on: Upper, Lower, Push, Pull, Legs has its own one-plan cycle when it is the plan followed.
+function cycleOf(){ return state.activePlan === "ul" && state.ulCycle ? state.ulCycle : state.cycle || {start: CONFIG.defaultCycleStart, first: CONFIG.defaultFirstPlan}; }
 // {exerciseId: variationId}: this week's pick, else last week's
 function variantChoice(slot){
   const out = {};
@@ -139,6 +142,7 @@ function rowArgs(c, item){
 function todaysDay(c){ return c.slot.weekStart === c.now.weekStart && !c.now.before && dayOfWeek(c.today) <= CONFIG.trainingDays ? dayOfWeek(c.today) : 0; }
 function weekLabel(plan, w){
   if (w.before) return "Starts " + fmtDayDate(w.weekStart);
+  if (plan === "ul") return "Week " + (w.weekIndex + 1) + (w.easy ? " · easy week" : "");
   if (plan === "hd") return "Week " + w.blockWeek + " of " + w.blockWeeks + (w.easy ? " · easy week" : "");
   if (w.easy) return "Easy week";
   if (w.testWeek) return "Test week";
@@ -149,6 +153,7 @@ function weekLabel(plan, w){
 function renderHeader(c){
   const td = parseISO(c.today);
   $("#header-date").textContent = td ? weekdayName(c.today) + " " + td.getDate() + " " + MONTHS[td.getMonth()] : "";
+  if (c.plan === "ul"){ $("#header-plan").textContent = PLAN_NAMES.ul; $("#header-week").textContent = weekLabel("ul", c.now); $("#header-swap").textContent = ""; return; }
   if (!state.cycle){ $("#header-plan").textContent = "Training Tracker"; $("#header-week").textContent = "Set up your plans to begin."; $("#header-swap").textContent = ""; return; }
   $("#header-plan").textContent = PLAN_NAMES[c.plan];
   $("#header-week").innerHTML = term(c.plan === "pb" ? "weekab" : "block", weekLabel(c.plan, c.now));
@@ -158,14 +163,14 @@ function renderHeader(c){
 }
 function renderStorageWarning(){ $("#storage-warning").hidden = storageOK; }
 function renderSetup(){
-  const show = !state.cycle;
+  const show = !state.cycle && state.activePlan !== "ul";
   $("#setup-panel").hidden = !show;
   if (!show) return;
   if (!$("#setup-start").value) $("#setup-start").value = CONFIG.defaultCycleStart;
   const first = $$('input[name="setup-first"]');
   if (!first.some(i => i.checked)) first.forEach(i => { i.checked = i.value === CONFIG.defaultFirstPlan; });
 }
-function renderHelp(){ $("#help-panel").hidden = !state.cycle || !!state.ui.helpSeen; }
+function renderHelp(){ $("#help-panel").hidden = !planReady() || !!state.ui.helpSeen; }
 
 /* ---------- 3.4 Train view ---------- */
 function ringSVG(frac, size, label){
@@ -842,7 +847,7 @@ let extraTimer = null;
 let upNextVisible = true;
 function renderFab(c){
   const day = sessionOf(c, state.ui.day), n = day && !day.rest ? nextSet(c.slot, day) : null;
-  $("#next-fab").hidden = state.ui.tab !== "train" || !state.cycle || !day || day.rest || !n || upNextVisible || !!state.ui.openEx;
+  $("#next-fab").hidden = state.ui.tab !== "train" || !planReady() || !day || day.rest || !n || upNextVisible || !!state.ui.openEx;
   if (n){
     const e = c.slot.entries[n.item.id];
     $("#next-fab-title").textContent = n.kind === "repl" && e && e.repl.name.trim() ? e.repl.name.trim() : n.item.name;
@@ -852,7 +857,7 @@ function renderFab(c){
 function renderHazard(c){
   const bar = $("#hazard-bar");
   let html = "";
-  if (state.cycle && c.slot.weekStart === c.now.weekStart){
+  if (planReady() && c.slot.weekStart === c.now.weekStart){
     const ask = unansweredDay(c.slot, c.sessions, c.today);
     const days = Object.keys(c.slot.missedDays || {}).map(Number).sort((a, b) => a - b);
     if (ask){
@@ -958,7 +963,7 @@ function planLogStarted(c, plan){
 }
 // Takes the view context. Returns the line to show when you have trained hard for a long stretch, else "".
 function easyNudgeText(c){
-  if (!state.cycle || c.now.before || c.now.easy || c.now.hardRun < CONFIG.easy.nudgeWeeks) return "";
+  if (!planReady() || c.now.before || c.now.easy || c.now.hardRun < CONFIG.easy.nudgeWeeks) return "";
   // An easy week already planned for the next two weeks (after a test week, say) makes the nudge unnecessary
   for (let k = 1; k <= 2; k++) if (weekInfo(c.cycle, addDays(c.now.weekStart, 7 * k)).easy) return "";
   return "You have trained hard for " + weekWord(c.now.hardRun) + " in a row. An easy week now helps your next hard weeks go better.";
@@ -1429,7 +1434,7 @@ function renderAll(){
   try { renderAllInner(); } finally { rendering = false; }
 }
 function renderAllInner(){
-  if (state.cycle){
+  if (planReady()){
     const w = weekInfo(cycleOf(), todayISO());
     if (!w.before){ const sl = slotOf(state, w.plan); if (sl) alignEmptySlot(sl, w.weekStart); }
   }
@@ -1438,7 +1443,7 @@ function renderAllInner(){
   renderStorageWarning();
   renderSetup();
   renderHelp();
-  const ready = !!state.cycle;
+  const ready = planReady();
   $("#view-train").hidden = !ready || state.ui.tab !== "train";
   $("#view-plan").hidden = !ready || state.ui.tab !== "plan";
   $("#view-hist").hidden = !ready || state.ui.tab !== "history";
@@ -1454,7 +1459,7 @@ function renderAllInner(){
 }
 // The open exercise shows as a sheet over Today: dim the page behind it and stop it scrolling
 function syncExerciseSheet(){
-  const open = state.ui.tab === "train" && !!state.cycle && ((!!state.ui.openEx && !!$("#ex-" + state.ui.openEx)) || (!!state.ui.openExtra && !!$("#extra-" + state.ui.openExtra)));
+  const open = state.ui.tab === "train" && planReady() && ((!!state.ui.openEx && !!$("#ex-" + state.ui.openEx)) || (!!state.ui.openExtra && !!$("#extra-" + state.ui.openExtra)));
   $("#sheet-scrim").hidden = !open;
   document.body.classList.toggle("has-sheet", open);
   syncSheetHistory(open);
@@ -2228,7 +2233,7 @@ $$('#theme-options input').forEach(i => { i.checked = i.value === (themePrefs.pa
 applyMode(themePrefs.mode || "system");
 applyContrast(themePrefs.contrast === "more");
 applyLayout(state.ui.cols || "2");
-if (state.cycle){
+if (planReady()){
   // Open on today's session each new day
   if (state.ui.lastOpened !== todayISO()){ openToday(); state.ui.lastOpened = todayISO(); }
   state.ui.openEx = null;   // never start with a sheet covering Today
