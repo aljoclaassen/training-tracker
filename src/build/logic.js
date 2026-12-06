@@ -503,7 +503,7 @@ function buildUlSession(dayN, week, variantChoice){
   const items = day.items.map(item => {
     if (item.style !== "hd") return ulStrengthItem(item, dayN);
     const it = hdBuiltItem(plan, item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
-    it.swap = item.swap || "";
+    it.swap = item.swap || ""; it.ul = true;
     return it;
   });
   const groups = [];
@@ -1367,6 +1367,58 @@ function hdFirstGuess(item, pbSlot, unit){
   return {kg: kg, reps: range.min, from: g.from, why: g.why, baseText: reps ? fmtLoad(best.kg, unit) + " × " + best.reps : fmtLoad(best.kg, unit)};
 }
 
+// Upper, Lower, Push, Pull, Legs. Takes a slot, a plan id, an exercise id and a variation id (or null).
+// Returns {sets, date} for the newest logged sets of that exercise (and that variation), or null.
+// Looks at this week, last week, the variation history, then history by name. Swapped weeks don't count.
+function ulSourceSets(slot, planId, exId, variantId){
+  const meta = EXERCISES[exId]; if (!slot || !meta) return null;
+  const item = meta.item, list = item.variants ? (PROGRAMME.plans[planId].variants || {})[item.variants] || [] : null;
+  const first = list && list[0] ? list[0].id : null;
+  const ok = e => e && !e.replaced && (e.sets || []).some(isLogged) && (!variantId || !list || (e.variant || first) === variantId);
+  const cur = slot.entries && slot.entries[exId];
+  if (ok(cur)) return {sets: cur.sets, unit: cur.unit, date: cur.doneAt || slot.weekStart};
+  const lw = slot.lastWeek && slot.lastWeek.entries ? slot.lastWeek.entries[exId] : null;
+  if (ok(lw)) return {sets: lw.sets, unit: lw.unit, date: lw.doneAt || slot.lastWeek.weekStart};
+  const vh = (slot.varHistory || {})[exId + "|" + (list ? variantId || first : "-")];
+  if (vh && (vh.sets || []).some(isLogged)) return {sets: vh.sets, unit: vh.unit, date: vh.date};
+  const h = (slot.history || {})[keyOf(item.name)];
+  if (h && Number(h.reps) > 0 && (!variantId || !list || variantId === first)) return {sets: [{kg: h.kg, reps: h.reps, left: h.left}], unit: h.unit, date: h.date};
+  return null;
+}
+
+// Upper, Lower, Push, Pull, Legs first target. Takes an item of that plan, a row index, the unit and
+// {hd, pb} (the Heavy Duty and Powerbuilding slots). Returns {kg, reps, text} or null.
+// Rules: see CONFIG.ulFirstGuess.rules. The first source with logged sets in the same unit is used; its best
+//   estimated max, times the factor, gives the load for this row: a top set for 5 with 2 left, sets with reps
+//   left for the top of the range with the planned reps left, a Heavy Duty set for the bottom of the range
+//   to failure, a carry the same weight. Rounded down to the load step.
+function ulFirstGuess(item, i, unit, slots){
+  const g = ((CONFIG.ulFirstGuess || {}).list || []).filter(x => x.ul === item.id)[0], row = item.rows[i];
+  if (!g || !row || !slots) return null;
+  const sources = g.byVariant ? g.byVariant[item.variant] || [] : g.from;
+  let hit = null;
+  sources.some(src => {
+    const got = ulSourceSets(src.plan === "pb" ? slots.pb : slots.hd, src.plan, src.id, src.variant || null);
+    if (got && (got.unit || "kg") === unit){ hit = {src: src, got: got}; return true; }
+    return false;
+  });
+  if (!hit) return null;
+  const best = hit.got.sets.filter(isLogged).reduce((b, x) => { const em = estMax(x.kg, x.reps, x.left); return !b || em > b.em ? {em: em, s: x} : b; }, null);
+  if (!best || !(best.em > 0)) return null;
+  const em = best.em * g.factor, name = EXERCISES[hit.src.id].item.name;
+  let reps, left;
+  const rowRange = t => { const n = String(t || "").match(/\d+/g); return n ? {min: Number(n[0]), max: Number(n[n.length - 1])} : null; };
+  if (g.mode === "same"){ reps = null; left = null; }
+  else if (g.mode === "top" || g.mode === "sets"){ const r = rowRange(row.reps); reps = r ? r.max : 5; left = (parseLeft(row.left) || {min: 0}).min; }
+  else { const rr = repRange(item); reps = rr ? rr.min : 8; left = 0; }
+  const raw = g.mode === "same" ? Number(best.s.kg) : em / (1 + (reps + left) / PROGRAMME.plans.pb.estimatedMax.divisor);
+  const step = loadStep(raw, unit), kg = g.mode === "same" ? raw : unit === "plates" ? Math.max(1, Math.floor(raw)) : Math.max(step, Math.floor(raw / step) * step);
+  const base = fmtLoad(Number(best.s.kg), unit) + " × " + best.s.reps + (best.s.left !== "" && best.s.left != null ? " with " + best.s.left + " left" : "");
+  return {kg: kg, reps: g.mode === "same" ? null : (g.mode === "hd" ? reps : rowRange(row.reps).min), from: "firstGuess",
+    text: "First time: about " + fmtLoad(kg, unit) + (g.mode === "same" ? "" : " × " + row.reps) + ". From your " + PLAN_NAMES_PLAIN[hit.src.plan] + " " + name + " (" + base + ")" + (g.note ? "; " + g.note : "") + "."};
+}
+const PLAN_NAMES_PLAIN = {hd: "Heavy Duty", pb: "Powerbuilding"};
+
 /* ---------- Heavy Duty intensity techniques: forced reps and rest-pause ---------- */
 // Takes a week from weekInfo. Returns {phase, label, max, capped, week, of} for a Heavy Duty week, or null.
 // Rules: week 1 of a block is re-entry (none), the last week is the peak (two a day), weeks between are
@@ -1803,6 +1855,8 @@ function rowTarget(item, i, a){
     if (own.kg == null && !a.last && i === firstWorkRow(item)){
       const fg = hdFirstGuess(item, a.pbSlot, a.unit);
       if (fg) return {text: "First time: about " + fmtLoad(fg.kg, a.unit) + " × " + fg.reps + "+. From your " + fg.from + " (" + fg.baseText + "). " + fg.why, kg: fg.kg, reps: fg.reps, from: "firstGuess"};
+      const ug = a.ulSlots ? ulFirstGuess(item, i, a.unit, a.ulSlots) : null;
+      if (ug) return ug;
     }
     const p = a.partner;
     // Same exercise earlier this week (Legs A → Legs B): start from that result. Main set only, same unit only.
@@ -1811,7 +1865,10 @@ function rowTarget(item, i, a){
         kg: Number(p.kg), reps: Number(p.reps), from: "partner"};
     return own;
   }
-  if (row.role === "top" && item.kind === "ultop") return ulTopTarget(item, lastSet, a.unit);
+  if (row.role === "top" && item.kind === "ultop"){
+    const t = ulTopTarget(item, lastSet, a.unit);
+    return t.kg == null && !a.last && a.ulSlots ? ulFirstGuess(item, i, a.unit, a.ulSlots) || t : t;
+  }
   if (row.role === "top"){
     const lastDate = a.last ? (a.last.fromHistory ? a.last.histDate : a.lastWeekStart) : null;
     return topSetCheck(nextTopSet(item.lift, lastSet, plannedTopLeft(a.cycle, lastDate), row.reps, a.unit), row, lastSet, a.unit);
@@ -1823,7 +1880,9 @@ function rowTarget(item, i, a){
     return Object.assign(backoffTarget(topKg, item.backoffPct, a.unit), {reps: Number(row.reps) || null});
   }
   if (row.role === "test" || row.role === "check" || row.role === "warm") return {text: "", kg: null};
-  return nextAccessory(item, i, lastSets, a.unit);
+  const acc = nextAccessory(item, i, lastSets, a.unit);
+  if (acc.kg == null && item.ul && !a.last && a.ulSlots){ const ug = ulFirstGuess(item, i, a.unit, a.ulSlots); if (ug) return ug; }
+  return acc;
 }
 
 // Heavy Duty. Takes an item, a row index and the same args as rowTarget. Returns the warm-up line data:
