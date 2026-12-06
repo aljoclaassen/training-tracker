@@ -86,10 +86,14 @@ function safe(fn, fallback, where){
   try { return fn(); } catch (err){ if (window.reportAppError) window.reportAppError(err, where); return fallback; }
 }
 let storageOK = storageAvailable();
-let state = normaliseState(storageLoad(), todayISO());
+const savedAtStart = storageLoad();
+let state = normaliseState(savedAtStart, todayISO());
 safe(() => hdSeedFromArchive(state, archiveLoad()), null, "history refill");
 if (state.ui.tab !== "plan") state.ui.tab = "train";
 ensurePbSlot(state, todayISO());
+// 6 December 2026: a save made before this version (it has no ulDecided) moves to Upper, Lower, Push, Pull, Legs
+// once. New setups choose on the setup panel. Going back to the blocks afterwards (Plans, Blocks) is kept.
+if (savedAtStart && typeof savedAtStart === "object" && savedAtStart.entries && !("ulDecided" in savedAtStart)){ startUl(state, todayISO()); state.ulDecided = true; }
 
 let saveTimer = null;
 function save(){
@@ -1061,6 +1065,7 @@ function renderCalendar(c){
     (show < 24 ? '<button type="button" class="button" data-cal-more>Show more blocks</button>' : "") +
     (state.cycle && !c.now.before ? '<button type="button" class="button" data-cal-switch>Switch to ' + esc(PLAN_NAMES[otherPlan(c.plan)]) + " this week</button>" : "") +
     (hasUpcomingChanges(c.cycle, c.today) ? '<button type="button" class="button button--quiet" data-cal-reset>Set upcoming blocks to ' + weekWord(CONFIG.blockWeeks) + "</button>" : "") +
+    '<button type="button" class="button" data-ul-on>Follow ' + esc(PLAN_NAMES.ul) + " instead</button>" +
     "</div>";
   box.innerHTML = html;
 }
@@ -1122,20 +1127,51 @@ $("#view-train").addEventListener("click", ev => {
 
 /* ---------- 3.6 Plan view ---------- */
 function renderPlanView(c){
-  const view = state.ui.planView || c.plan, section = state.ui.planSection === "blocks" ? "blocks" : "plan";
+  const ul = c.plan === "ul", ids = ul ? ["ul", "hd", "pb"] : PLAN_IDS.concat(["ul"]);
+  const view = ids.indexOf(state.ui.planView) >= 0 ? state.ui.planView : c.plan, section = state.ui.planSection === "blocks" ? "blocks" : "plan";
   $("#plan-sections").innerHTML = [["plan", "Plan"], ["blocks", "Blocks"]].map(x => '<button type="button" class="button" data-plan-section="' + x[0] + '" aria-pressed="' + (x[0] === section) + '" aria-controls="plan-section-' + x[0] + '">' + x[1] + "</button>").join("");
   $("#plan-section-plan").hidden = section !== "plan";
   $("#plan-section-blocks").hidden = section !== "blocks";
-  $("#plan-switch").innerHTML = PLAN_IDS.map(p => '<button type="button" class="button" data-plan-view="' + p + '" aria-pressed="' + (p === view) + '">' + esc(PLAN_NAMES[p]) + "</button>").join("");
-  $("#plan-switch-note").textContent = view === c.plan ? "This is your plan right now. Log sets on the Today page." : "Viewing only. You start this plan again on " + fmtDayDate(nextWeekForPlan(c.cycle, view, c.today)) + ".";
-  renderCalendar(c);
+  $("#plan-switch").innerHTML = ids.map(p => '<button type="button" class="button" data-plan-view="' + p + '" aria-pressed="' + (p === view) + '">' + esc(PLAN_NAMES[p]) + "</button>").join("");
+  $("#plan-switch-note").textContent = view === c.plan ? "This is your plan right now. Log sets on the Today page."
+    : ul ? "Viewing only. Paused while you follow " + PLAN_NAMES.ul + ". Its logs are kept."
+    : view === "ul" ? "Viewing only. To follow it, open Blocks." : "Viewing only. You start this plan again on " + fmtDayDate(nextWeekForPlan(c.cycle, view, c.today)) + ".";
+  if (ul) renderUlBlocks(c); else renderCalendar(c);
   renderTodayCard(c, view);
   const plan = PROGRAMME.plans[view];
   const t = view === c.plan ? todaysDay(c) : 0;
   $("#week-tiles").innerHTML = plan.days.map(d => '<a class="week-tile' + (d.rest ? " week-tile--rest" : "") + (d.n === t ? " is-today" : "") + '" href="#plan-' + view + "-day-" + d.n + '"' + (d.n === t ? ' aria-current="date"' : "") + '><span class="week-tile__n">' + d.n + "</span><span>" + esc(d.title) + (d.n === t ? "<br>Today" : "") + "</span></a>").join("") +
     '<span class="week-tile week-tile--rest"><span class="week-tile__n">6</span><span>Rest</span></span><span class="week-tile week-tile--rest"><span class="week-tile__n">7</span><span>Rest</span></span>';
-  $("#plan-guide").innerHTML = view === "hd" ? hdGuideHTML() : pbGuideHTML();
-  $("#plan-days").innerHTML = plan.days.map(d => view === "hd" ? hdDayTableHTML(d, view === c.plan) : pbDayTableHTML(d, view === c.plan)).join("");
+  $("#plan-guide").innerHTML = view === "hd" ? hdGuideHTML() : view === "ul" ? ulGuideHTML() : pbGuideHTML();
+  $("#plan-days").innerHTML = plan.days.map(d => view === "hd" ? hdDayTableHTML(d, view === c.plan) : view === "ul" ? ulDayTableHTML(d, view === c.plan) : pbDayTableHTML(d, view === c.plan)).join("");
+}
+// Upper, Lower, Push, Pull, Legs: the Blocks section. This plan has no blocks: it says so, keeps the way back
+// to Heavy Duty and Powerbuilding, and holds the easy-week choice.
+function renderUlBlocks(c){
+  const box = $("#calendar"); if (!box) return;
+  box.innerHTML = '<h2 id="calendar-title" tabindex="-1">Blocks</h2>' +
+    '<p>You are following <strong>' + esc(PLAN_NAMES.ul) + "</strong>, the same five days every week. Heavy Duty and Powerbuilding blocks are paused, and their logs are kept.</p>" +
+    ulEasyHTML(c) +
+    '<div class="button-row"><button type="button" class="button" data-ul-off>Go back to Heavy Duty and Powerbuilding blocks</button></div>';
+}
+// Upper, Lower, Push, Pull, Legs: the easy-week buttons (filled in by the easy-week slice).
+function ulEasyHTML(c){ return ""; }
+function ulGuideHTML(){
+  const p = PROGRAMME.plans.ul;
+  return '<p class="small plan-summary">' + esc(p.summary) + "</p>" + guide("How to read this plan", p.legend.map(l => "<p>" + esc(l) + "</p>").join("") +
+    "<p>Ramp up to a top set: " + p.ramp.map(r => r.label + " × " + r.reps).join(", ") + ".</p>") +
+    guide("First targets", (CONFIG.ulFirstGuess.rules || []).map(r => "<p>" + esc(r) + "</p>").join(""));
+}
+function ulDayTableHTML(d, current){
+  const id = "plan-ul-day-" + d.n;
+  if (d.rest) return '<section class="plan-day" id="' + id + '" aria-labelledby="' + id + '-title"><div class="plan-day__head"><h2 id="' + id + '-title">Day ' + d.n + ': Rest</h2></div><p class="small">Rest day. Nothing to log.</p></section>';
+  const setsOf = it => it.style === "hd" ? plainSets(it.sets) : it.kind === "top" ? "Ramp, top set" + (it.backoff ? ", " + it.backoff.sets + " back-off" : "") : it.sets;
+  const repsOf = it => it.style === "hd" ? it.reps : it.kind === "top" ? it.topReps + " (" + it.left + " left)" + (it.backoff ? ", back-off " + it.backoff.reps + ", " + it.backoff.pct + "% lighter" : "") : it.left + " left";
+  return '<section class="plan-day" id="' + id + '" aria-labelledby="' + id + '-title"><div class="plan-day__head"><h2 id="' + id + '-title">Day ' + d.n + ": " + esc(d.title) + (d.time ? " (" + esc(d.time) + ")" : "") + "</h2>" +
+    (current ? '<button type="button" class="button button--primary" data-open-day="' + d.n + '">Open in Train</button>' : "") + "</div>" +
+    '<div class="table-scroll" tabindex="0" role="region" aria-label="Day ' + d.n + ' exercises"><table class="plan-table"><thead><tr><th scope="col">Exercise</th><th scope="col">Equipment</th><th scope="col">Sets</th><th scope="col">Reps</th><th scope="col">Rest</th><th scope="col">Notes and swap</th></tr></thead><tbody>' +
+    d.items.map(it => "<tr><td><strong>" + esc(it.name) + "</strong>" + (it.pair ? ' <span class="exercise__tag">Superset ' + esc(it.pair) + "</span>" : "") + "</td><td>" + esc(it.equip) + "</td><td>" + esc(setsOf(it)) + "</td><td>" + esc(repsOf(it)) + "</td><td>" + esc(it.rest) + "</td><td>" + esc(it.notes + (it.swap ? (it.notes ? " " : "") + "Swap: " + it.swap + "." : "")) + "</td></tr>").join("") +
+    "</tbody></table></div></section>";
 }
 function renderTodayCard(c, view){
   if (view !== c.plan){ $("#today-card").innerHTML = ""; return; }
@@ -1536,6 +1572,10 @@ function readStart(inputSel, noteSel, errSel){
   return r;
 }
 $("#setup-start").addEventListener("change", () => readStart("#setup-start", "#setup-start-note", "#setup-start-error"));
+$("#button-setup-ul").addEventListener("click", () => {
+  startUl(state, todayISO()); state.ulDecided = true; state.ui.tab = "train"; openToday(); save(); renderAll();
+  toast("You are following " + PLAN_NAMES.ul + ".");
+});
 $("#button-setup-save").addEventListener("click", () => {
   const r = readStart("#setup-start", "#setup-start-note", "#setup-start-error");
   if (r.error){ $("#setup-start").focus(); return; }
@@ -1681,6 +1721,8 @@ $("#calendar").addEventListener("toggle", ev => {
 }, true);
 $("#view-plan").addEventListener("click", ev => {
   const p = ev.target.closest("[data-plan-view]"); if (p){ state.ui.planView = p.dataset.planView; save(); renderAll(); return; }
+  if (ev.target.closest("[data-ul-off]")){ state.activePlan = null; state.ulDecided = true; state.ui.planView = null; save(); renderAll(); toast(state.cycle ? "Back on Heavy Duty and Powerbuilding blocks." : "Set up your plans to begin."); return; }
+  if (ev.target.closest("[data-ul-on]")){ startUl(state, todayISO()); state.ulDecided = true; state.ui.planView = null; save(); renderAll(); toast("You are following " + PLAN_NAMES.ul + "."); return; }
   const ps = ev.target.closest("[data-plan-section]"); if (ps){ state.ui.planSection = ps.dataset.planSection; save(); renderAll(); const b = $('[data-plan-section="' + ps.dataset.planSection + '"]'); if (b) b.focus({preventScroll: true}); return; }
   const jump = ev.target.closest("[data-cal-jump]");
   if (jump){

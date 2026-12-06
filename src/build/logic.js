@@ -2312,6 +2312,7 @@ function normaliseState(raw, today){
   }
   // Upper, Lower, Push, Pull, Legs: its own slot and its own one-plan cycle; the block cycle above is left alone
   if (st.activePlan !== "ul") st.activePlan = null;
+  st.ulDecided = !!st.ulDecided;
   if (st.ul && typeof st.ul === "object"){
     st.ul = Object.assign(freshSlot(st.ul.weekStart || mondayOf(today)), st.ul);
     st.ul.ui = Object.assign({dismissedMiss: {}}, st.ul.ui || {});
