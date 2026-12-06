@@ -513,8 +513,38 @@ function buildUlSession(dayN, week, variantChoice){
     if (letter && current && current.pair === letter) current.items.push(it);
     else { current = {title: null, pair: letter, items: [it]}; groups.push(current); }
   });
+  if (easy) applyUlEasy(items, dayN);
   return {plan: "ul", n: dayN, title: day.title, time: day.time || hdSessionTime(groups), timeEstimated: !day.time, intro: "",
-    notes: [], rest: false, groups: groups, easy: easy};
+    notes: easy ? [CONFIG.easy.ul.note] : [], rest: false, groups: groups, easy: easy};
+}
+
+// Upper, Lower, Push, Pull, Legs easy week. Takes the day's built items and the day number. Changes them in place.
+// Rules (numbers in CONFIG.easy.ul): on Heavy Duty days (keepHdDays) only the first keepFirst exercises are done;
+// top sets lose their back-off sets; every working set stops about "left" reps short of failure at last hard
+// week's weight. Heavy Duty-style exercises use the Heavy Duty easy-week target, the others ulEasyTarget.
+function applyUlEasy(items, dayN){
+  const E = CONFIG.easy.ul, hdDay = E.keepHdDays.indexOf(dayN) >= 0;
+  items.forEach((it, k) => {
+    if (hdDay && k >= E.keepFirst){ it.skipped = true; it.counted = false; it.optional = true; it.notes = "Not this week."; return; }
+    if (it.plan === "hd"){
+      it.deload = true;
+      it.rows.forEach(r => { if (r.role === "work") r.label = E.left + " shy of failure"; });
+    } else {
+      it.ulEasy = true;
+      it.rows = it.rows.filter(r => r.role !== "backoff").map(r => Object.assign({}, r, {left: E.left}));
+      it.leftText = E.left + " left";
+    }
+    it.notes = "Easy week: last hard week's weight, about " + E.left + " reps short of failure." + (it.notes ? " " + it.notes : "");
+  });
+}
+// Upper, Lower, Push, Pull, Legs easy week, strength exercises. Takes a row index, the args, last time's same set
+// and all of last time's sets. Returns {text, kg, reps}: last time's weight, about CONFIG.easy.ul.left fewer reps.
+function ulEasyTarget(i, a, lastSet, lastSets){
+  const left = Number(CONFIG.easy.ul.left);
+  const last = lastSet && isLogged(lastSet) && Number(lastSet.kg) > 0 ? lastSet : bestSet((lastSets || []).filter(x => x && isLogged(x)));
+  const kg = last ? Number(last.kg) || 0 : 0;
+  if (!(kg > 0)) return {text: "Easy week: a weight that leaves about " + left + " reps in the tank.", kg: null};
+  return {text: "Easy week: " + fmtLoad(kg, a.unit) + ", stop with about " + left + " reps left.", kg: kg, reps: Number(last.reps) || null};
 }
 
 // Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item.
@@ -1594,7 +1624,7 @@ function readExportFile(text){
     throw new Error("This isn't a week from this app. Use a file made with Export week.");
   if (data.version != null && CONFIG.readableVersions.indexOf(Number(data.version)) < 0)
     throw new Error("This file comes from a newer app. Update the app, then try again.");
-  const plan = data.plan === "pb" ? "pb" : "hd";
+  const plan = data.plan === "pb" || data.plan === "ul" ? data.plan : "hd";
   return {data: data, plan: plan};
 }
 
@@ -1848,6 +1878,7 @@ function rowTarget(item, i, a){
   const lastSet = lastSets ? lastSets[i] : null;
   const row = item.rows[i] || {};
   if (item.easy) return easyPbTarget(item, i, a, lastSets);
+  if (item.ulEasy) return ulEasyTarget(i, a, lastSet, lastSets);
   if (item.plan === "hd" && item.deload && row.role === "work") return hdDeloadTarget(i, a, lastSet, lastSets);
   if (item.plan === "hd"){
     const own = nextTargetHd(item, i, lastSet, a.unit, a.streak || 0, a.last && a.last.fromHistory ? a.last.gapWeeks : null);
@@ -2166,7 +2197,7 @@ function newExtra(name, unit, setCount, idSeed){
 // Takes an archive {hd: [exports], pb: [exports]}, a plan id, an export and the most weeks to keep.
 // Returns a new archive with that week added (replacing the same week if present), newest first.
 function archiveAdd(archive, planId, exp, max){
-  const out = {hd: (archive && archive.hd) || [], pb: (archive && archive.pb) || []};
+  const out = {hd: (archive && archive.hd) || [], pb: (archive && archive.pb) || [], ul: (archive && archive.ul) || []};
   if (!exp || !exp.weekStart) return out;
   const slim = {weekStart: exp.weekStart, entries: exp.entries || {}, extras: cleanExtras(exp.extras)};
   out[planId] = [slim].concat(out[planId].filter(w => w.weekStart !== exp.weekStart))

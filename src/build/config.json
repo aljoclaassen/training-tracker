@@ -48,7 +48,8 @@
   "toastMs": 2600,
   "exportPrefix": {
     "hd": "workout-week",
-    "pb": "powerbuilding-week"
+    "pb": "powerbuilding-week",
+    "ul": "ulppl-week"
   },
   "setEnds": {
     "clean": "Clean, to failure",
@@ -751,6 +752,16 @@
           "d3-facepull"
         ]
       }
+    },
+    "ul": {
+      "left": "3",
+      "keepHdDays": [
+        3,
+        4,
+        5
+      ],
+      "keepFirst": 2,
+      "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises. Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week."
     }
   },
   "hdLayout": 2,

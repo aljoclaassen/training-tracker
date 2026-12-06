@@ -34,8 +34,8 @@ function themeSave(t){
 // Returns {hd: [weeks], pb: [weeks]}, empty lists when nothing is saved.
 function archiveLoad(){
   try { const raw = window.localStorage.getItem(CONFIG.archiveStorageKey), a = raw ? JSON.parse(raw) : null;
-    return {hd: a && Array.isArray(a.hd) ? a.hd : [], pb: a && Array.isArray(a.pb) ? a.pb : []}; }
-  catch (e){ return {hd: [], pb: []}; }
+    return {hd: a && Array.isArray(a.hd) ? a.hd : [], pb: a && Array.isArray(a.pb) ? a.pb : [], ul: a && Array.isArray(a.ul) ? a.ul : []}; }
+  catch (e){ return {hd: [], pb: [], ul: []}; }
 }
 // Takes the archive. Saves it. Returns true on success.
 function archiveSave(a){
@@ -214,7 +214,7 @@ function renderWeekBanner(c){
     '<div class="button-row"><button type="button" class="button button--primary" data-open-new-week>Start new week</button><button type="button" class="button" data-export>Export this week first</button></div></div>';
   else if (c.slot.weekStart > c.now.weekStart) html = '<div class="notice"><p>This log starts ' + esc(fmtDayDate(c.slot.weekStart)) + ".</p></div>";
   if (!c.now.before && c.slot.weekStart === c.now.weekStart){
-    if (c.slotWeek.easy) html += '<div class="notice"><p><strong>Easy week.</strong> ' + (c.plan === "hd"
+    if (c.slotWeek.easy) html += '<div class="notice"><p><strong>Easy week.</strong> ' + (c.plan === "ul" ? esc(CONFIG.easy.ul.note.replace(/^Easy week\. /, "")) : c.plan === "hd"
       ? "Same weights as last time, fewer exercises, and every main set stops about " + CONFIG.easy.hd.left + " reps short of failure. Nothing to beat this week."
       : "Same exercises, lighter. Main lifts " + CONFIG.easy.pb.mainSets + " × " + CONFIG.easy.pb.mainReps + ", about half the other sets, no carries or sprints. Nothing to beat this week.") + "</p></div>";
     else if (easyNudgeText(c)) html += '<div class="notice notice--warn"><p>' + esc(easyNudgeText(c)) + '</p><div class="button-row"><button type="button" class="button" data-go-calendar>Choose an easy week</button></div></div>';
@@ -1155,7 +1155,15 @@ function renderUlBlocks(c){
     '<div class="button-row"><button type="button" class="button" data-ul-off>Go back to Heavy Duty and Powerbuilding blocks</button></div>';
 }
 // Upper, Lower, Push, Pull, Legs: the easy-week buttons (filled in by the easy-week slice).
-function ulEasyHTML(c){ return ""; }
+// Rule: this week and next week can be made easy (or back to normal); weeks already finished can't change.
+function ulEasyHTML(c){
+  const cy = c.cycle, rows = [0, 1].map(k => {
+    const date = addDays(c.now.weekStart, 7 * k), w = weekInfo(cy, date);
+    return '<li>' + esc((k ? "Next week, " : "This week, ") + fmtRange(date)) + ": <strong>" + (w.easy ? "easy" : "normal") + "</strong> " +
+      '<button type="button" class="button button--quiet" data-ul-easy="' + w.weekIndex + '">' + (w.easy ? "Make it normal" : "Make it easy") + "</button></li>";
+  }).join("");
+  return '<h3>Easy weeks</h3><p class="small">' + esc(CONFIG.easy.ul.note) + '</p><ul class="plain-list">' + rows + "</ul>";
+}
 function ulGuideHTML(){
   const p = PROGRAMME.plans.ul;
   return '<p class="small plan-summary">' + esc(p.summary) + "</p>" + guide("How to read this plan", p.legend.map(l => "<p>" + esc(l) + "</p>").join("") +
@@ -1721,6 +1729,14 @@ $("#calendar").addEventListener("toggle", ev => {
 }, true);
 $("#view-plan").addEventListener("click", ev => {
   const p = ev.target.closest("[data-plan-view]"); if (p){ state.ui.planView = p.dataset.planView; save(); renderAll(); return; }
+  const ue = ev.target.closest("[data-ul-easy]");
+  if (ue && state.ulCycle){
+    const i = +ue.dataset.ulEasy, date = addDays(mondayOf(state.ulCycle.start), 7 * i), want = !weekInfo(state.ulCycle, date).easy;
+    state.ulCycle = Object.assign(withEasyWeek(state.ulCycle, i, want ? true : null), {only: "ul"});
+    save(); renderAll(); toast((want ? "Easy week set for " : "Normal week set for ") + fmtRange(date) + ".");
+    const b = $('[data-ul-easy="' + i + '"]'); if (b) b.focus({preventScroll: true});
+    return;
+  }
   if (ev.target.closest("[data-ul-off]")){ state.activePlan = null; state.ulDecided = true; state.ui.planView = null; save(); renderAll(); toast(state.cycle ? "Back on Heavy Duty and Powerbuilding blocks." : "Set up your plans to begin."); return; }
   if (ev.target.closest("[data-ul-on]")){ startUl(state, todayISO()); state.ulDecided = true; state.ui.planView = null; save(); renderAll(); toast("You are following " + PLAN_NAMES.ul + "."); return; }
   const ps = ev.target.closest("[data-plan-section]"); if (ps){ state.ui.planSection = ps.dataset.planSection; save(); renderAll(); const b = $('[data-plan-section="' + ps.dataset.planSection + '"]'); if (b) b.focus({preventScroll: true}); return; }
@@ -2153,7 +2169,7 @@ $("#button-week-options").addEventListener("click", () => {
   openDialog($("#dialog-week"));
 });
 function exportWeek(){
-  const c = ctx(), other = otherPlan(c.plan), otherSlot = slotOf(state, other);
+  const c = ctx(), other = c.plan === "ul" ? null : otherPlan(c.plan), otherSlot = other ? slotOf(state, other) : null;
   const obj = buildExport(c.slot, c.plan, c.sessions, otherSlot ? {plan: other, slot: slotForExport(otherSlot)} : null, new Date().toISOString());
   storageDownload(obj, exportFilename(c.plan, c.slot.weekStart)).then(result => {
     if (result === "saved") toast("Week exported.");
@@ -2188,7 +2204,9 @@ $("#button-clear-confirm").addEventListener("click", () => {
 });
 function doLoad(text){
   try {
-    const r = readExportFile(text), slot = slotOf(state, r.plan);
+    const r = readExportFile(text);
+    if (r.plan === "ul" && !state.ul) state.ul = freshSlot(mondayOf(todayISO()));
+    const slot = slotOf(state, r.plan);
     if (!slot) throw new Error("Set up your plans first.");
     loadAsLastWeek(slot, r.plan, r.data);
     archiveWeek(r.plan, r.data);
@@ -2233,6 +2251,7 @@ $("#restore-text").addEventListener("input", ev => { if (ev.target.value.trim())
 $("#button-restore-go").addEventListener("click", () => {
   const p = pendingRestore; if (!p) return;
   ensurePbSlot(state, todayISO());
+  if (p.plan === "ul" && !state.ul) state.ul = freshSlot(p.weekStart);
   applyBackup(slotOf(state, p.plan), p);
   if (p.other && $("#restore-other").checked){
     const target = slotOf(state, p.other.plan), src = p.other.slot;
