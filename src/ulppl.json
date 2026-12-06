@@ -1,0 +1,533 @@
+{
+ "id": "ul",
+ "name": "Upper, Lower, Push, Pull, Legs",
+ "fullName": "Upper, Lower, Push, Pull, Legs",
+ "summary": "Five sessions a week, Monday to Friday, each under an hour. Monday and Tuesday are heavy strength days: a top set and a back-off set, always with about 2 reps left. Wednesday to Friday are Heavy Duty days: warm-ups, then one working set to failure.",
+ "legend": [
+  "Strength days: \"2 left\" means stop with about 2 clean reps still in you. The back-off set is about 10% lighter than the top set.",
+  "Heavy Duty days: \"2W + 1\" means two warm-up sets, then one working set to failure. Percentages are of the working-set weight.",
+  "A1 / A2: a superset. Go straight from A1 into A2 with no rest."
+ ],
+ "weekTypes": [
+  "normal"
+ ],
+ "ramp": [
+  {
+   "label": "Empty bar",
+   "pct": null,
+   "reps": "8"
+  },
+  {
+   "label": "50%",
+   "pct": 50,
+   "reps": "5"
+  },
+  {
+   "label": "70%",
+   "pct": 70,
+   "reps": "3"
+  },
+  {
+   "label": "85%",
+   "pct": 85,
+   "reps": "1–2"
+  }
+ ],
+ "variants": {
+  "PECDECK": [
+   {
+    "id": "pecdeck",
+    "label": "Pec deck",
+    "unit": "plates"
+   },
+   {
+    "id": "dbfly",
+    "label": "Flat DB fly",
+    "unit": "kg"
+   }
+  ],
+  "OHEXT": [
+   {
+    "id": "db",
+    "label": "One DB, both hands"
+   },
+   {
+    "id": "ez",
+    "label": "EZ bar"
+   }
+  ],
+  "PUSHDOWN": [
+   {
+    "id": "bar",
+    "label": "Bar",
+    "unit": "plates"
+   },
+   {
+    "id": "rope",
+    "label": "Rope",
+    "unit": "plates"
+   }
+  ],
+  "CURL": [
+   {
+    "id": "straight",
+    "label": "Straight bar"
+   },
+   {
+    "id": "ez",
+    "label": "EZ bar"
+   }
+  ],
+  "HACKLP": [
+   {
+    "id": "hack",
+    "label": "Hack squat"
+   },
+   {
+    "id": "legpress",
+    "label": "Leg press"
+   }
+  ]
+ },
+ "days": [
+  {
+   "n": 1,
+   "title": "Upper",
+   "style": "strength",
+   "weekType": "normal",
+   "time": "55–60 min",
+   "items": [
+    {
+     "id": "ul-d1-bench",
+     "name": "Bench Press, then Close-Grip Back-off",
+     "style": "strength",
+     "kind": "top",
+     "log": "lift",
+     "equip": "Barbell",
+     "topReps": "3–5",
+     "topRepMin": 3,
+     "topRepMax": 5,
+     "left": "2",
+     "addKg": 2.5,
+     "rest": "3–4 min after the top set, 3 min after the back-off",
+     "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. The back-off set is close grip: hands about shoulder-width.",
+     "swap": "dumbbell bench press",
+     "backoff": {
+      "sets": 1,
+      "reps": "5–6",
+      "pct": 10,
+      "label": "Close-grip back-off"
+     }
+    },
+    {
+     "id": "ul-d1-chin",
+     "name": "Weighted Close-Grip Palm-Up Chin-up",
+     "style": "strength",
+     "kind": "top",
+     "log": "bw",
+     "equip": "Pull-up bar, dip belt",
+     "topReps": "3–5",
+     "topRepMin": 3,
+     "topRepMax": 5,
+     "left": "2",
+     "addKg": 2.5,
+     "rest": "3 min",
+     "notes": "Log the added weight. Ramp with bodyweight sets, then added weight.",
+     "swap": "close-grip palms-up pulldown",
+     "backoff": {
+      "sets": 1,
+      "reps": "5–6",
+      "pct": 10,
+      "label": "Back-off"
+     }
+    },
+    {
+     "id": "ul-d1-ohp",
+     "name": "Standing Overhead Press",
+     "style": "strength",
+     "kind": "sets",
+     "log": "lift",
+     "equip": "Barbell",
+     "sets": "2 × 5",
+     "setCount": 2,
+     "repMin": 5,
+     "repMax": 5,
+     "left": "2",
+     "rest": "2–3 min",
+     "notes": "One warm-up set first.",
+     "swap": "seated dumbbell shoulder press"
+    },
+    {
+     "id": "ul-d1-pendlay",
+     "name": "Pendlay Row",
+     "style": "strength",
+     "kind": "sets",
+     "log": "lift",
+     "equip": "Barbell",
+     "sets": "2 × 5",
+     "setCount": 2,
+     "repMin": 5,
+     "repMax": 5,
+     "left": "2",
+     "rest": "2 min",
+     "notes": "Overhand. Bar back to the floor every rep. One warm-up set first.",
+     "swap": "barbell bent-over row, overhand"
+    },
+    {
+     "id": "ul-d1-pec",
+     "name": "Pec Deck or Flat DB Fly",
+     "style": "hd",
+     "equip": "Machine or dumbbells",
+     "sets": "1",
+     "reps": "8–10 @ 100%",
+     "rest": "None",
+     "notes": "No warm-up: benching has warmed your chest. The only set to failure today.",
+     "swap": "flat dumbbell fly",
+     "variants": "PECDECK"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Lower",
+   "style": "strength",
+   "weekType": "normal",
+   "time": "55–60 min",
+   "items": [
+    {
+     "id": "ul-d2-squat",
+     "name": "Back Squat",
+     "style": "strength",
+     "kind": "top",
+     "log": "lift",
+     "equip": "Barbell",
+     "topReps": "3–5",
+     "topRepMin": 3,
+     "topRepMax": 5,
+     "left": "2",
+     "addKg": 5,
+     "rest": "3–4 min",
+     "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. Set safety pins.",
+     "swap": "safety-bar or Smith squat",
+     "backoff": {
+      "sets": 1,
+      "reps": "5",
+      "pct": 10,
+      "label": "Back-off"
+     }
+    },
+    {
+     "id": "ul-d2-hexdl",
+     "name": "Hex-Bar Deadlift",
+     "style": "strength",
+     "kind": "top",
+     "log": "lift",
+     "equip": "Hex bar",
+     "topReps": "3–5",
+     "topRepMin": 3,
+     "topRepMax": 5,
+     "left": "2",
+     "addKg": 5,
+     "rest": "3 min",
+     "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. High handles if your bar has them.",
+     "swap": "heavy dumbbell deadlift",
+     "backoff": {
+      "sets": 1,
+      "reps": "5",
+      "pct": 10,
+      "label": "Back-off"
+     }
+    },
+    {
+     "id": "ul-d2-lunge",
+     "name": "DB Reverse Lunge",
+     "style": "strength",
+     "kind": "sets",
+     "log": "lift",
+     "equip": "Dumbbells",
+     "sets": "2 × 6–8 each leg",
+     "setCount": 2,
+     "repMin": 6,
+     "repMax": 8,
+     "left": "2",
+     "rest": "90 s",
+     "notes": "Each set is both legs. Running over an hour: one set.",
+     "swap": "dumbbell walking lunge"
+    },
+    {
+     "id": "ul-d2-calf",
+     "name": "Standing Calf Raise",
+     "style": "strength",
+     "kind": "sets",
+     "log": "lift",
+     "equip": "Machine",
+     "sets": "2 × 8–10",
+     "setCount": 2,
+     "repMin": 8,
+     "repMax": 10,
+     "left": "1",
+     "rest": "60 s",
+     "notes": "One warm-up set first.",
+     "swap": "single-leg dumbbell calf raise"
+    },
+    {
+     "id": "ul-d2-abwheel",
+     "name": "Ab-Wheel Rollout",
+     "style": "strength",
+     "kind": "sets",
+     "log": "bw",
+     "equip": "Ab wheel",
+     "sets": "2 × 8–12",
+     "setCount": 2,
+     "repMin": 8,
+     "repMax": 12,
+     "left": "2",
+     "rest": "60 s",
+     "notes": "",
+     "swap": "plank, 2 × 30–45 s"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Push",
+   "style": "hd",
+   "weekType": "normal",
+   "items": [
+    {
+     "id": "ul-d3-incfly",
+     "name": "DB Incline Fly",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 8 @ 100%",
+     "rest": "None",
+     "notes": "Superset into the incline press. Press warm-up 1 first, then the fly warm-up into press warm-up 2, then both working sets.",
+     "swap": "incline cable fly",
+     "pair": "A1"
+    },
+    {
+     "id": "ul-d3-incpress",
+     "name": "Incline Barbell Press",
+     "style": "hd",
+     "equip": "Barbell",
+     "sets": "2W + 1",
+     "reps": "12 @ 50%, 8 @ 70% → 6–8 @ 100%",
+     "rest": "2–3 min",
+     "notes": "Pre-exhausted by the fly, so expect less weight than a fresh press.",
+     "swap": "Smith incline press",
+     "pair": "A2"
+    },
+    {
+     "id": "ul-d3-dips",
+     "name": "Weighted Dips",
+     "style": "hd",
+     "equip": "Dip bars, dip belt",
+     "sets": "1W + 1",
+     "reps": "8 @ 60% → 6–10 @ 100%",
+     "rest": "2 min",
+     "notes": "Lean forward. Log added weight, or 0 for bodyweight.",
+     "swap": "bodyweight or machine dip"
+    },
+    {
+     "id": "ul-d3-lat",
+     "name": "DB Lateral Raise",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 8–10 @ 100%",
+     "rest": "None",
+     "notes": "Superset into the shoulder press: lateral warm-up into press warm-up, then both working sets.",
+     "swap": "cable lateral raise",
+     "pair": "B1"
+    },
+    {
+     "id": "ul-d3-dbpress",
+     "name": "Seated DB Shoulder Press",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 6–8 @ 100%",
+     "rest": "2 min",
+     "notes": "",
+     "swap": "machine shoulder press",
+     "pair": "B2"
+    },
+    {
+     "id": "ul-d3-ohext",
+     "name": "Overhead Tricep Extension",
+     "style": "hd",
+     "equip": "Dumbbell or EZ bar",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 8–10 @ 100%",
+     "rest": "None",
+     "notes": "Superset into the pushdown. Deep stretch, elbows in.",
+     "swap": "cable overhead extension",
+     "pair": "C1",
+     "variants": "OHEXT"
+    },
+    {
+     "id": "ul-d3-pushdown",
+     "name": "Tricep Pushdown",
+     "style": "hd",
+     "equip": "Cable",
+     "sets": "1",
+     "reps": "8–10 @ 100%",
+     "rest": "None",
+     "notes": "No warm-up: the extension has warmed your triceps.",
+     "swap": "machine pushdown",
+     "pair": "C2",
+     "variants": "PUSHDOWN"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Pull",
+   "style": "hd",
+   "weekType": "normal",
+   "items": [
+    {
+     "id": "ul-d4-pulldown",
+     "name": "Close-Grip Palms-Up Pulldown",
+     "style": "hd",
+     "equip": "Cable",
+     "sets": "2W + 1",
+     "reps": "12 @ 50%, 10 @ 70% → 6–8 @ 100%",
+     "rest": "2 min",
+     "notes": "",
+     "swap": "close-grip palm-up chin-up"
+    },
+    {
+     "id": "ul-d4-row",
+     "name": "Barbell Bent-over Row, Underhand",
+     "style": "hd",
+     "equip": "Barbell",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 6–8 @ 100%",
+     "rest": "2 min",
+     "notes": "Underhand grip, as Dorian Yates did it.",
+     "swap": "chest-supported row"
+    },
+    {
+     "id": "ul-d4-onearm",
+     "name": "One-Arm DB Row",
+     "style": "hd",
+     "equip": "Dumbbell",
+     "sets": "1 per arm",
+     "reps": "8–10 @ 100%",
+     "rest": "90 s",
+     "notes": "",
+     "swap": "machine one-arm row",
+     "rows": [
+      "Left arm",
+      "Right arm"
+     ]
+    },
+    {
+     "id": "ul-d4-curl",
+     "name": "Standing Barbell Curl",
+     "style": "hd",
+     "equip": "Barbell or EZ bar",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 6–8 @ 100%",
+     "rest": "90 s",
+     "notes": "Strict, no swinging.",
+     "swap": "dumbbell curl",
+     "variants": "CURL"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Legs",
+   "style": "hd",
+   "weekType": "normal",
+   "items": [
+    {
+     "id": "ul-d5-hack",
+     "name": "Hack Squat or Leg Press",
+     "style": "hd",
+     "equip": "Machine",
+     "sets": "2W + 1",
+     "reps": "12 @ 50%, 10 @ 70% → 8–10 @ 100%",
+     "rest": "3 min",
+     "notes": "Pick hack squat or leg press; each keeps its own numbers.",
+     "swap": "Smith squat",
+     "variants": "HACKLP"
+    },
+    {
+     "id": "ul-d5-bss",
+     "name": "DB Bulgarian Split Squat",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1 per leg",
+     "reps": "8–10 @ 100%",
+     "rest": "90 s",
+     "notes": "Back foot on a bench.",
+     "swap": "Smith split squat"
+    },
+    {
+     "id": "ul-d5-rdl",
+     "name": "DB Romanian Deadlift",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 8–10 @ 100%",
+     "rest": "2 min",
+     "notes": "Stop 1 rep short of failure: a hinge to failure is where backs get hurt.",
+     "swap": "barbell Romanian deadlift"
+    },
+    {
+     "id": "ul-d5-calf",
+     "name": "Seated Calf Raise",
+     "style": "hd",
+     "equip": "Machine",
+     "sets": "1W + 1",
+     "reps": "10–12 @ 60% → 10–12 @ 100%",
+     "rest": "60 s",
+     "notes": "",
+     "swap": "calf press on the leg press"
+    },
+    {
+     "id": "ul-d5-carry",
+     "name": "Suitcase Carry",
+     "style": "strength",
+     "kind": "sets",
+     "log": "carry",
+     "equip": "Dumbbell or kettlebell, one hand",
+     "sets": "3 × 30 m each side",
+     "setCount": 3,
+     "repMin": 30,
+     "repMax": 30,
+     "left": "2",
+     "rest": "60 s",
+     "notes": "Each set is both sides. Start at about a third of bodyweight. Log the weight of one dumbbell.",
+     "swap": "hold still, 30 s each side"
+    },
+    {
+     "id": "ul-d5-shrug",
+     "name": "DB Shrug",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 10–12 @ 100%",
+     "rest": "90 s",
+     "notes": "Straight up, hold 1 second at the top. Straps are fine.",
+     "swap": "hex-bar shrug"
+    },
+    {
+     "id": "ul-d5-hlr",
+     "name": "Hanging Leg Raise",
+     "style": "hd",
+     "equip": "Pull-up bar",
+     "sets": "1",
+     "reps": "10–15 @ 100%",
+     "rest": "60 s",
+     "notes": "No swinging. Running over an hour: drop this first.",
+     "swap": "knee raise in the dip station"
+    }
+   ]
+  }
+ ]
+}

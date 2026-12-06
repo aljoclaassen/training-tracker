@@ -10,10 +10,13 @@ Writes `../training-tracker.html` and `../site-pages/{index.html, sw.js, theme.c
 Copy `src/site-pages/{index.html, sw.js, theme.css}` to the repo root, raise `appVersion` (`build/config.json`) and `VERSION` (`build/sw.template.js`) together, rebuild, commit, push to `main`.
 
 ## Tests
-Tests load `file://<root>/site/new.html`. Set up from `src/`:
+Run every browser test from the repo, no setup needed:
 
-    mkdir site && cp training-tracker.html site/new.html
-    mv tests/* . && rmdir tests
-    sed -i "s#/tmp/claude-0/-home-claude/254544d4-b786-5ad2-a8ac-aef5d5b30988/scratchpad#$PWD#g" *.py p3/*.py p4/*.py
+    python3 src/tests/run.py            # builds, then runs all tests
+    python3 src/tests/run.py p4/ulppl   # only tests whose path contains "p4/ulppl"
+
+The runner builds the app, makes a work folder (`/tmp/tt-tests`, or `$TT_WORK`), points the tests at it and
+reports PASS, FAIL or SKIP for each. Tests that need files or a server the repo does not hold are listed as SKIP
+with the reason (see `SKIP` in `tests/run.py`).
 
 Details on t2-t13, p3 and p4: see HANDOVER.md, "How to build, test and deploy".

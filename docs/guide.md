@@ -1,17 +1,17 @@
 # Training tracker: App Guide
 
-What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 1, 14 November 2026, matching app version 2026-11-11.1.
+What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 2, 6 December 2026, matching app version 2026-12-06.1.
 
 **Status:** live and in daily use at https://aljoclaassen.github.io/training-tracker/. A personal project, shared with friends; not Cango Wildlife or BOA Foundation work.
 
 ## 1. What it does
 
-One phone app runs two training programmes, **Heavy Duty** and **Powerbuilding**, in alternating blocks of weeks. It shows each day's session, the target for every set, logs what was actually lifted, works out the next targets, and keeps history and strength charts. It works without signal in the gym.
+One phone app runs three training programmes. **Upper, Lower, Push, Pull, Legs** is the one followed from 6 December 2026: the same five days every week. **Heavy Duty** and **Powerbuilding**, which alternate in blocks of weeks, are paused with all their logs kept, ready for the block redesign. It shows each day's session, the target for every set, logs what was actually lifted, works out the next targets, and keeps history and strength charts. It works without signal in the gym.
 
 | Screen | What it holds |
 | --- | --- |
 | Today | This day's session, set by set, with targets, rest timer and the "Next set" button |
-| Plans | **Plan:** the programme, day by day, plus the technique guide. **Blocks:** the calendar of Heavy Duty and Powerbuilding blocks, easy weeks, past blocks |
+| Plans | **Plan:** the programme, day by day, plus its guide. **Blocks:** on Upper, Lower, Push, Pull, Legs: easy weeks and the way back to blocks. On Heavy Duty and Powerbuilding: the calendar of blocks, easy weeks, past blocks, and the way to Upper, Lower, Push, Pull, Legs |
 | History | **Progress:** estimated max, heaviest set and reps, each on its own chart. **Week log:** every logged week |
 | Settings | Theme (5 colour sets), light, dark or match phone, extra contrast, plan schedule |
 | Week options | Export this week, Load last week, Start new week, Restore from backup |
@@ -30,12 +30,14 @@ One phone app runs two training programmes, **Heavy Duty** and **Powerbuilding**
 | --- | --- | --- |
 | `src/hd.json` | The repo | The Heavy Duty programme, as data |
 | `src/build/pb.json` | The repo | The Powerbuilding programme, as data |
+| `src/ulppl.json` | The repo | The Upper, Lower, Push, Pull, Legs programme, as data: the one real copy |
 | `src/build/logic.js` | The repo | The rules: targets, progression, estimated max, calendar |
 | `src/build/display.js`, `shell.html`, `theme.css` | The repo | The screens and the look |
 | `src/build/config.json` | The repo | Settings, including `appVersion` |
 | `src/build/build.py` | The repo | Assembles everything into the published files (Concepts handbook, entry 23) |
 | `index.html`, `sw.js`, `theme.css` at the top of the repo | The repo, published by GitHub Pages | The app as the phone receives it. Never edited by hand: always rebuilt |
-| `src/tests/` | The repo | 39 automated test scripts (Concepts handbook, entry 24) |
+| `src/tests/` | The repo | 45 automated test scripts, run with `python3 src/tests/run.py` (Concepts handbook, entry 24) |
+| `docs/brief-ulppl.md`, `docs/decisions/` | The repo | The Brief for the new plan and the decisions behind it (ADR 0002) |
 | `src/HANDOVER.md` | The repo | The detailed technical record of every version, for Claude and developers |
 | Your logs | Your phone's browser storage | Everything you have logged. Not on any server |
 
@@ -65,7 +67,18 @@ Strength work on the squat, bench press and deadlift, with bodybuilding accessor
 - **Top-set finder:** when you do not know your starting weight, the app suggests one from your Heavy Duty weights and adjusts it from how many reps you had left.
 - Sessions are planned to fit 60 to 90 minutes, warm-up and cardio included, which is why there are supersets.
 
-### How the two fit together
+### Upper, Lower, Push, Pull, Legs (followed from 6 December 2026)
+
+A blend of the two: heavy, explosive strength work early in the week, Heavy Duty failure sets later in the week, every muscle trained twice a week, each session under an hour.
+
+- **Monday Upper and Tuesday Lower (strength):** ramp up (empty bar × 8, 50% × 5, 70% × 3, 85% × 1–2), one **top set** of 3 to 5 reps with **2 left**, then a **back-off set** about 10% lighter. Monday's bench back-off is done close grip. Other strength exercises are 2 sets with reps left. Lower the weight under control and drive it up fast.
+- **Top-set rule:** 5 reps with 2 left, or 4 or more left → add 2.5 kg (upper body) or 5 kg (squat, hex bar); 0 left or fewer than 3 reps → 5% lighter; otherwise the same weight and one more rep.
+- **Wednesday Push, Thursday Pull, Friday Legs (Heavy Duty):** warm-ups, then one set to failure, with the same double progression as Heavy Duty. Wednesday has three pre-exhaust supersets: incline fly into incline press, lateral raise into shoulder press, overhead extension into pushdown. The Romanian deadlift stops 1 rep short.
+- **First targets** come from your Heavy Duty and Powerbuilding logs: estimated max, then the load for this exercise's reps (Pendlay row 90% of the barbell row). After the first week the plan's own numbers take over.
+- **Easy week:** top sets only, about 3 reps short of failure, last hard week's weights; Wednesday to Friday only the first two exercises. Choose it in Plans, Blocks; the app suggests one after 6 hard weeks.
+- **Coming later, each with its own Brief:** a light, high-volume explosive week; the block redesign; possibly a Wednesday rest day (a change to `ulppl.json` only).
+
+### How Heavy Duty and Powerbuilding fit together
 
 - **Blocks alternate** between the programmes. Either can run 1 to 12 weeks, adjusted a week at a time in the calendar.
 - **Easy weeks:** the week after every Powerbuilding test week is an easy week; you can make any week easy. After 6 hard weeks in a row the app suggests one.
@@ -127,19 +140,31 @@ Each answer follows the six parts from the SOP.
 
 **How changes are handled:** when the plan was redesigned on 9 November, the app was given a map of old IDs to new ones (`hdMoves`) so history moved across. Retired exercises stay in the app, marked retired, so past weeks still show them.
 
+### Why does the new plan reuse the Heavy Duty and Powerbuilding code?
+
+**Answer:** each exercise in `ulppl.json` says its style, and the app builds it with the code that already runs that style, so every rule, screen and test keeps working on it.
+
+**Picture:** a restaurant adding a set menu. The kitchen cooks dishes it already cooks; only the menu card is new.
+
+**Term:** *ADR* (architecture decision record): a short file recording a hard-to-reverse choice and why. This one is `docs/decisions/0002-ulppl-reuses-both-plan-styles.md`.
+
+**Why not new code:** the existing rules are covered by tests; rewriting them would bring new bugs into things that work. Only the top-set rule, first targets and the easy week are new.
+
+**What would change the answer:** a future plan whose exercises fit neither style.
+
 ### Why do versions look like 2026-11-11.1?
 
 **Answer:** each release is named by its date plus a number for that day, which is simple and shows at a glance how recent it is.
 
 **Term:** *version*, Concepts handbook entry 18. The SOP's MAJOR.MINOR.PATCH style suits apps with outside users; for this personal app the date style stays. The version is set in two places that must match: `appVersion` in `src/build/config.json` and `VERSION` in the service worker. If they differ, phones may keep the old copy (Concepts handbook entry 12).
 
-### Why are there 39 test scripts?
+### Why are there 45 test scripts?
 
 **Answer:** each one uses the app in a browser the way you would and checks a feature still works, so a change in one place cannot silently break another.
 
 **Term:** *automated tests*, Concepts handbook entry 24. Examples: one checks the words RPE, RIR and e1RM never appear; one checks text contrast in every theme (about 18,000 checks); one checks history moved correctly in the 9 November redesign.
 
-**Known problem:** the tests only run after replacing a folder path left over from an old Claude session. Fixing that is an open item.
+**How to run them:** `python3 src/tests/run.py` builds the app and runs every test, with no setup. Five older tests are listed as SKIP with the reason: they need files or a local server the repo does not hold. The `p5` tests cover the new plan.
 
 ## 5. Common jobs
 
@@ -149,7 +174,9 @@ Each answer follows the six parts from the SOP.
 | Release an update | Raise `appVersion` and the service worker `VERSION` to the same value, rebuild, run the tests, copy the built files to the top of the repo, commit with a clear message, push |
 | Back up your logs | Week options, Export this week. Keep the file off the phone |
 | Move to a new phone | Open the app on the new phone, Week options, Restore from backup |
-| Make a week easy | Plans, Blocks, the week, Make easy |
+| Make a week easy | Plans, Blocks, the week, Make easy (on Upper, Lower, Push, Pull, Legs: this week or next week) |
+| Change the new plan | Ask Claude in APP Training; it edits `src/ulppl.json`, rebuilds, runs the tests and gives you the release |
+| Go back to Heavy Duty and Powerbuilding blocks | Plans, Blocks, "Go back to Heavy Duty and Powerbuilding blocks". Return with "Follow Upper, Lower, Push, Pull, Legs instead" |
 | Run a plan longer | Plans, Blocks, add or remove a week |
 | Something went wrong | The red banner has a "Copy error details" button. Paste the details to Claude with what you were doing |
 
@@ -157,7 +184,10 @@ Each answer follows the six parts from the SOP.
 
 - Split `src/HANDOVER.md` into the SOP's standard pieces: brief, decisions log, CHANGELOG. Its dated additions already work as a changelog.
 - Tag the current version as a GitHub release.
-- Fix the tests' hard-coded folder path.
+- Bring back the five skipped tests: keep their version 1 fixture files in the repo and add a small local server to the runner.
+- Write ADR 0001 (the stack) after the fact.
+- Upper, Lower, Push, Pull, Legs: the explosive week, the block redesign and a possible Wednesday rest day, each with its own Brief.
+- Friends' phones: a save from before 6 December 2026 also moves to Upper, Lower, Push, Pull, Legs once; they can go back in Plans, Blocks.
 - Remove `backups/` and `theme-previews/` from the top of the repo; Git already keeps every earlier version.
 - From the original brief: the deadlift test stance setting; which two muscle groups get the extra set in Powerbuilding's second block.
 - The suggestion lists for extra exercises were written by Claude; edit them to your own.
@@ -168,4 +198,6 @@ Each answer follows the six parts from the SOP.
 - `README.md`: the live link and release steps
 - `src/README.md`: building and testing
 - `src/HANDOVER.md`: the full technical record
+- `CHANGELOG.md`: what changed in each release
+- `docs/brief-ulppl.md`: the Brief for Upper, Lower, Push, Pull, Legs
 - The Concepts handbook, in the `build-standards` repo

@@ -95,7 +95,7 @@ EXPORT FORMAT (unchanged from version 1, with additions)
 LOGIC FUNCTIONS (Layer 2): name(inputs) : what it returns and the rule it applies
 
   2.1 Derived lookups (read-only, built once from the data)
-    buildExerciseIndex(programme) : Returns {exerciseId: {plan, day, item}} for every exercise in both plans, plus the synthetic powerbuilding warm-up checklists (pb-dN-warmup).
+    buildExerciseIndex(programme) : Returns {exerciseId: {plan, day, item}} for every exercise in all three plans, plus the synthetic powerbuilding warm-up checklists (pb-dN-warmup).
     warmupId(dayN) : Takes a day number. Returns the id used for that powerbuilding day's warm-up checklist.
     warmupItem(pb, day) : Takes the powerbuilding plan and one of its days. Returns the day's warm-up as a checklist item. Rule: the four warm-up steps from the plan, with the day's roll areas and moves filled in.
 
@@ -120,7 +120,7 @@ LOGIC FUNCTIONS (Layer 2): name(inputs) : what it returns and the rule it applie
 
   2.3 The block calendar
     blockLength(cycle, b) : Takes the cycle and a block index. Returns the block's length in weeks.
-    blockPlan(cycle, b) : Takes the cycle and a block index. Returns the block's plan id.
+    blockPlan(cycle, b) : Takes the cycle and a block index. Returns the block's plan id. A cycle with "only" set (Upper, Lower, Push, Pull, Legs) runs that one plan in every block.
     blockOffset(cycle, b) : Takes the cycle and a block index. Returns {at, pbWeeks}: weeks before the block, and how many were powerbuilding.
     blockAtWeek(cycle, weekIndex) : Takes the cycle and a week number counted from the start. Returns {b, at, len, pbWeeks} for the block holding it.
     easyOverride(cycle, i) : Takes the cycle and a week number counted from the start. Returns true or false when you set that week by hand (cycle.easy is {weekNumber: true | false}), else null.
@@ -154,10 +154,16 @@ LOGIC FUNCTIONS (Layer 2): name(inputs) : what it returns and the rule it applie
     variantFor(planId, item, variantId) : Takes a Heavy Duty item and the chosen variation id. Returns the variation object, or null. Rule: the chosen one, else the first.
     buildSession(planId, dayN, week, variantChoice) : Takes a plan id, a day number, the week (from weekInfo) and {exerciseId: variationId}. Returns the session to show: {plan, n, title, time, intro, notes[], rest, groups[{title, pair, items[]}]}. Each item: {id, plan, day, name, pair, kind, log, equip, setsText, leftText, rest, notes, swap, tag, optional, counted, skipped, variants, variant, rows[{label, role, reps, left, pct}], repMin, repMax, backoffPct, lift, checklist}. Rules: Heavy Duty is the same every week. Powerbuilding changes by fortnight and Week A or B: main lifts follow the fortnight table, the three secondary lifts lose a rep from fortnight 2 and drop to two sets in fortnight 3, easy bike gains 5 minutes in fortnight 2, sprints stop in fortnight 3, and test week replaces Days 1 to 3 with test singles, Day 4 with stretching and bike, Day 5 with rest.
     applyHdEasy(groups, dayN) : Heavy Duty easy week. Takes the built session's groups and the day number. Marks the exercises that are not in CONFIG.easy.hd.keep as skipped and the rest as easy-week exercises. Changes the items in place.
+    hdBuiltItem(plan, item, dayN, v) : Heavy Duty style. Takes the plan holding the item (Heavy Duty, or Upper, Lower, Push, Pull, Legs), the plan item, the day number and the chosen variation (or null). Returns the session item: warm-up rows with their percentages, then the working rows. Rule: the built item's plan is "hd", so every Heavy Duty rule applies to it.
     buildHdSession(dayN, variantChoice, week)
     restMidSeconds(text) : Takes a rest text like "90 s", "60–90 s" or "2–3 min". Returns the middle of it in seconds ("None" is 0).
     hdSessionTime(groups) : Heavy Duty. Takes a day's groups. Returns the estimated session length as text, e.g. "50–60 min". Rules (all numbers in CONFIG.hdTime): each warm-up set takes warmSetSeconds then warmRestSeconds; each main set takes workSetSeconds then the exercise's own rest (the middle of its range); each exercise adds transitionSeconds for moving, loading and setting up; the last rest and move are not counted. The result is shown as a range of spreadMinutes either side, rounded to roundMinutes.
     buildPbSession(dayN, week, variantChoice)
+    buildUlSession(dayN, week, variantChoice) : Upper, Lower, Push, Pull, Legs. Takes a day number, the week (from weekInfo) and {exerciseId: variationId}. Returns the session. Rules: each exercise is built in its own style. "hd" exercises are Heavy Duty items (warm-ups, one set to failure, every Heavy Duty rule); "strength" exercises are built by ulStrengthItem. Consecutive exercises with the same pair letter form one superset block. The same every week.
+    applyUlEasy(items, dayN) : Upper, Lower, Push, Pull, Legs easy week. Takes the day's built items and the day number. Changes them in place. Rules (numbers in CONFIG.easy.ul): on Heavy Duty days (keepHdDays) only the first keepFirst exercises are done; top sets lose their back-off sets; every working set stops about "left" reps short of failure at last hard week's weight. Heavy Duty-style exercises use the Heavy Duty easy-week target, the others ulEasyTarget.
+    ulEasyTarget(i, a, lastSet, lastSets) : Upper, Lower, Push, Pull, Legs easy week, strength exercises. Takes a row index, the args, last time's same set and all of last time's sets. Returns {text, kg, reps}: last time's weight, about CONFIG.easy.ul.left fewer reps.
+    ulStrengthItem(item, dayN) : Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item. Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "top" exercise (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
+    ulTopTarget(item, last, unit) : Upper, Lower, Push, Pull, Legs top set. Takes the item, last time's top set and the unit. Returns {text, kg, reps}. Rules (the programme's top-set check, by reps left on last time's top set): top of the range (5) with the planned reps left or more, or 4+ left → add the exercise's step (2.5 kg upper body, 5 kg squat and hex bar; 1 plate on machines); 0 left or below the range → 5% lighter; otherwise same weight, one more rep. No reps left noted → same weight, note them.
     easyPbItem(it) : Powerbuilding easy week. Takes a session item built with the first block's settings. Changes it in place. Rules (numbers in CONFIG.easy.pb): main lifts become mainSets × mainReps with mainLeft reps left; carries, Nordics and sprints are skipped; bike, stretching and warm-ups stay; every other exercise keeps about accessoryShare of its sets, at least one, with accessoryLeft reps left.
     pbItem(item, dayN, week, f, letter, variantId) : Takes a powerbuilding item and the week. Returns the session item for this week.
     leftPhrase(text, log) : Takes reps-left text from the plan. Returns it as a short phrase: "2 left", "about 3 left", "1 left, last set to failure", "to failure", or the text unchanged ("Can still talk"). For carries (log "carry") the number reads as an effort level instead: "effort: hard".
@@ -249,6 +255,8 @@ LOGIC FUNCTIONS (Layer 2): name(inputs) : what it returns and the rule it applie
     hdSeedFromArchive(slot, archive) : Takes a Heavy Duty slot and the history archive. Gives an exercise's variation history its last logged numbers from archived weeks when the slot has none: the one-arm machine row, which 2026-11-09.1 did not carry over. Changes slot in place. Rule: runs once per device (slot.hdSeeded); takes the newest archived week that logged it.
     pbHint(item, pbSlot, unit) : Takes a Heavy Duty session item, the Powerbuilding slot and the unit the item is logged in. Returns an information-only hint {kg, reps, from, date, after} from Powerbuilding, or null. Rule: the best estimated max in the newest Powerbuilding week that logged the matching exercise (load × (1 + (reps + reps left) ÷ 30)), times the lift factor, turned back into a load for the bottom of the Heavy Duty rep range taken to failure, rounded down. Same unit only. Never changes the target.
     hdFirstGuess(item, pbSlot, unit) : Takes a Heavy Duty session item, the Powerbuilding slot and the unit. Returns a first-time target {kg, reps, from, baseText, why} from a Powerbuilding lift (CONFIG.hdFirstGuess), or null. Rules: looks at the newest Powerbuilding week with a logged set (a swapped exercise does not count), else the best-set history. Mode "max" (default): heaviest weight × factor (the hex-bar carry). Mode "reps": best estimated max (weight × (1 + (reps + reps left) ÷ 30)) × factor, turned into a load for the bottom of the Heavy Duty rep range to failure (lateral raises). Rounded down to the load step. Same unit only.
+    ulSourceSets(slot, planId, exId, variantId) : Upper, Lower, Push, Pull, Legs. Takes a slot, a plan id, an exercise id and a variation id (or null). Returns {sets, date} for the newest logged sets of that exercise (and that variation), or null. Looks at this week, last week, the variation history, then history by name. Swapped weeks don't count.
+    ulFirstGuess(item, i, unit, slots) : Upper, Lower, Push, Pull, Legs first target. Takes an item of that plan, a row index, the unit and {hd, pb} (the Heavy Duty and Powerbuilding slots). Returns {kg, reps, text} or null. Rules: see CONFIG.ulFirstGuess.rules. The first source with logged sets in the same unit is used; its best estimated max, times the factor, gives the load for this row: a top set for 5 with 2 left, sets with reps left for the top of the range with the planned reps left, a Heavy Duty set for the bottom of the range to failure, a carry the same weight. Rounded down to the load step.
     hdTechWeek(w) : Takes a week from weekInfo. Returns {phase, label, max, capped, week, of} for a Heavy Duty week, or null. Rules: week 1 of a block is re-entry (none), the last week is the peak (two a day), weeks between are build weeks (one a day), an easy week has none. A one-week block is re-entry. After more than CONFIG.techniques.capAfterHard hard weeks in a row, a peak week stays a build week.
     hdTechFor(item) : Takes a Heavy Duty session item. Returns the techniques allowed on it with its chosen variation, e.g. ["rp", "fr"].
     hdTechPicks(session, slot, w) : Takes a Heavy Duty session, its slot and the week. Returns today's picks [{id, name, tech: ["rp", ...]}]. Rules: first pick is the first main exercise that allows a technique; the peak's second pick is the first other exercise after it, from another muscle group when there is one. Skipped: optional exercises, the first half of a superset, anything before the day's first main lift, and any exercise whose working set last week fell below its rep range.
@@ -317,6 +325,7 @@ LOGIC FUNCTIONS (Layer 2): name(inputs) : what it returns and the rule it applie
     freshSlot(weekStart) : Takes a Monday. Returns an empty slot: one plan's weekly log and memory.
     slotOf(state, plan) : Takes the whole state and a plan id. Returns that plan's slot. Rule: Heavy Duty lives at the top level, exactly where version 1 kept it; powerbuilding lives in state.pb.
     normaliseState(raw, today) : Takes whatever was stored (or null) and today. Returns a complete, current state. Rules: version 1 data loads unchanged; moved calf ids are renamed; missing parts are added.
+    startUl(state, today) : Takes the state and today. Starts Upper, Lower, Push, Pull, Legs as the plan to follow from this week: its own slot and its own one-plan cycle. Heavy Duty, Powerbuilding and the block cycle are not touched. Changes state in place. Rules: started on a Saturday or Sunday, the plan begins the coming Monday; on a weekday, this week, and the days already gone by are not asked about as missed days.
     ensurePbSlot(state, today) : Takes the state and today. Adds the powerbuilding slot once the cycle is known. Changes state in place.
 
   Layer 2b STORAGE
@@ -1759,6 +1768,8 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
         <label class="choice"><input type="radio" name="setup-first" value="pb"><span class="choice__text"><strong>Powerbuilding</strong><span class="small muted">Heavy squat, bench and deadlift, plus muscle work.</span></span></label>
       </fieldset>
       <button type="button" class="button button--primary button--full" id="button-setup-save">Save and show today's session</button>
+      <p class="small">Or follow one plan every week instead of swapping blocks:</p>
+      <button type="button" class="button button--full" id="button-setup-ul" data-ul-on>Follow Upper, Lower, Push, Pull, Legs</button>
     </section>
 
     <!-- HOW THIS WORKS: three steps, dismissible, reopened from Help -->
@@ -2103,7 +2114,7 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
    ===================================================================== */
 const CONFIG = {
  "appId": "heavy-duty-tracker",
- "appVersion": "2026-11-11.1",
+ "appVersion": "2026-12-06.1",
  "dataVersion": 2,
  "readableVersions": [
   1,
@@ -2151,7 +2162,8 @@ const CONFIG = {
  "toastMs": 2600,
  "exportPrefix": {
   "hd": "workout-week",
-  "pb": "powerbuilding-week"
+  "pb": "powerbuilding-week",
+  "ul": "ulppl-week"
  },
  "setEnds": {
   "clean": "Clean, to failure",
@@ -2854,6 +2866,16 @@ const CONFIG = {
      "d3-facepull"
     ]
    }
+  },
+  "ul": {
+   "left": "3",
+   "keepHdDays": [
+    3,
+    4,
+    5
+   ],
+   "keepFirst": 2,
+   "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises. Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week."
   }
  },
  "hdLayout": 2,
@@ -3142,7 +3164,348 @@ const CONFIG = {
    "from": "Powerbuilding lateral raises",
    "why": "Worked out from your best Powerbuilding set taken close to failure, then 5% off because those are high-rep sets."
   }
- ]
+ ],
+ "ulFirstGuess": {
+  "rules": [
+   "The first time an exercise of this plan is done, its target comes from the latest logged sets of the same or a related exercise in Heavy Duty or Powerbuilding.",
+   "Estimated max = weight × (1 + (reps done + reps left) ÷ 30). Then: top set = the load for 5 reps with 2 left; sets with reps left = the load for the top of the range with the planned reps left; Heavy Duty sets = the load for the bottom of the range to failure. Rounded down: 2.5 kg, 1 kg under 20 kg, whole plates.",
+   "Factors from the programme of 6 December 2026: Pendlay row × 0.9 of the barbell row; incline press from flat bench × 0.95. A carry starts at the same weight."
+  ],
+  "list": [
+   {
+    "ul": "ul-d1-bench",
+    "mode": "top",
+    "from": [
+     {
+      "plan": "pb",
+      "id": "pb-d2-bench"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d1-chin",
+    "mode": "top",
+    "from": [
+     {
+      "plan": "pb",
+      "id": "pb-d2-chin"
+     }
+    ],
+    "factor": 1,
+    "note": "added weight"
+   },
+   {
+    "ul": "ul-d1-ohp",
+    "mode": "sets",
+    "from": [
+     {
+      "plan": "pb",
+      "id": "pb-d2-ohp"
+     },
+     {
+      "plan": "hd",
+      "id": "d4-0",
+      "variant": "military"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d1-pendlay",
+    "mode": "sets",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d3-1"
+     }
+    ],
+    "factor": 0.9,
+    "note": "Pendlay row taken as 90% of the barbell row: a dead stop every rep"
+   },
+   {
+    "ul": "ul-d1-pec",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d2-pec"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d2-squat",
+    "mode": "top",
+    "from": [
+     {
+      "plan": "pb",
+      "id": "pb-d1-squat"
+     },
+     {
+      "plan": "hd",
+      "id": "d1-1",
+      "variant": "back"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d2-hexdl",
+    "mode": "top",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d3-hexdl"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d2-calf",
+    "mode": "sets",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d1-6"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d3-incfly",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d2-0"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d3-incpress",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d2-2",
+      "variant": "barbell"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d3-dips",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d2-cdips"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d3-lat",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d4-dblat"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d3-dbpress",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d4-1"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d3-ohext",
+    "mode": "hd",
+    "from": [],
+    "factor": 1,
+    "byVariant": {
+     "db": [
+      {
+       "plan": "hd",
+       "id": "d4-dbext",
+       "variant": "overhead"
+      }
+     ],
+     "ez": [
+      {
+       "plan": "hd",
+       "id": "d4-9",
+       "variant": "ez"
+      }
+     ]
+    }
+   },
+   {
+    "ul": "ul-d3-pushdown",
+    "mode": "hd",
+    "from": [],
+    "factor": 1,
+    "byVariant": {
+     "bar": [
+      {
+       "plan": "hd",
+       "id": "d4-7",
+       "variant": "cable-both"
+      }
+     ],
+     "rope": [
+      {
+       "plan": "hd",
+       "id": "d4-7",
+       "variant": "cable-rope"
+      }
+     ]
+    }
+   },
+   {
+    "ul": "ul-d4-pulldown",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d2-8",
+      "variant": "pulldown"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d4-row",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d3-1"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d4-onearm",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d3-5",
+      "variant": "bent"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d4-curl",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d2-8",
+      "variant": "barbell"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d5-hack",
+    "mode": "hd",
+    "from": [],
+    "factor": 1,
+    "byVariant": {
+     "hack": [
+      {
+       "plan": "hd",
+       "id": "d1-2",
+       "variant": "hack"
+      }
+     ],
+     "legpress": [
+      {
+       "plan": "hd",
+       "id": "d5-1"
+      },
+      {
+       "plan": "pb",
+       "id": "pb-d1-legpress"
+      }
+     ]
+    }
+   },
+   {
+    "ul": "ul-d5-bss",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "pb",
+      "id": "pb-d1-bss"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d5-rdl",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d5-4",
+      "variant": "dumbbell"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d5-calf",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d1-7"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d5-carry",
+    "mode": "same",
+    "from": [
+     {
+      "plan": "pb",
+      "id": "pb-d2-suitcase"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d5-shrug",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "pb",
+      "id": "pb-d4-shrug"
+     },
+     {
+      "plan": "hd",
+      "id": "d4-6"
+     }
+    ],
+    "factor": 1
+   }
+  ]
+ }
 };
 
 const PROGRAMME = {
@@ -5637,6 +6000,539 @@ const PROGRAMME = {
      ]
     }
    ]
+  },
+  "ul": {
+   "id": "ul",
+   "name": "Upper, Lower, Push, Pull, Legs",
+   "fullName": "Upper, Lower, Push, Pull, Legs",
+   "summary": "Five sessions a week, Monday to Friday, each under an hour. Monday and Tuesday are heavy strength days: a top set and a back-off set, always with about 2 reps left. Wednesday to Friday are Heavy Duty days: warm-ups, then one working set to failure.",
+   "legend": [
+    "Strength days: \"2 left\" means stop with about 2 clean reps still in you. The back-off set is about 10% lighter than the top set.",
+    "Heavy Duty days: \"2W + 1\" means two warm-up sets, then one working set to failure. Percentages are of the working-set weight.",
+    "A1 / A2: a superset. Go straight from A1 into A2 with no rest."
+   ],
+   "weekTypes": [
+    "normal"
+   ],
+   "ramp": [
+    {
+     "label": "Empty bar",
+     "pct": null,
+     "reps": "8"
+    },
+    {
+     "label": "50%",
+     "pct": 50,
+     "reps": "5"
+    },
+    {
+     "label": "70%",
+     "pct": 70,
+     "reps": "3"
+    },
+    {
+     "label": "85%",
+     "pct": 85,
+     "reps": "1–2"
+    }
+   ],
+   "variants": {
+    "PECDECK": [
+     {
+      "id": "pecdeck",
+      "label": "Pec deck",
+      "unit": "plates"
+     },
+     {
+      "id": "dbfly",
+      "label": "Flat DB fly",
+      "unit": "kg"
+     }
+    ],
+    "OHEXT": [
+     {
+      "id": "db",
+      "label": "One DB, both hands"
+     },
+     {
+      "id": "ez",
+      "label": "EZ bar"
+     }
+    ],
+    "PUSHDOWN": [
+     {
+      "id": "bar",
+      "label": "Bar",
+      "unit": "plates"
+     },
+     {
+      "id": "rope",
+      "label": "Rope",
+      "unit": "plates"
+     }
+    ],
+    "CURL": [
+     {
+      "id": "straight",
+      "label": "Straight bar"
+     },
+     {
+      "id": "ez",
+      "label": "EZ bar"
+     }
+    ],
+    "HACKLP": [
+     {
+      "id": "hack",
+      "label": "Hack squat"
+     },
+     {
+      "id": "legpress",
+      "label": "Leg press"
+     }
+    ]
+   },
+   "days": [
+    {
+     "n": 1,
+     "title": "Upper",
+     "style": "strength",
+     "weekType": "normal",
+     "time": "55–60 min",
+     "items": [
+      {
+       "id": "ul-d1-bench",
+       "name": "Bench Press, then Close-Grip Back-off",
+       "style": "strength",
+       "kind": "top",
+       "log": "lift",
+       "equip": "Barbell",
+       "topReps": "3–5",
+       "topRepMin": 3,
+       "topRepMax": 5,
+       "left": "2",
+       "addKg": 2.5,
+       "rest": "3–4 min after the top set, 3 min after the back-off",
+       "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. The back-off set is close grip: hands about shoulder-width.",
+       "swap": "dumbbell bench press",
+       "backoff": {
+        "sets": 1,
+        "reps": "5–6",
+        "pct": 10,
+        "label": "Close-grip back-off"
+       }
+      },
+      {
+       "id": "ul-d1-chin",
+       "name": "Weighted Close-Grip Palm-Up Chin-up",
+       "style": "strength",
+       "kind": "top",
+       "log": "bw",
+       "equip": "Pull-up bar, dip belt",
+       "topReps": "3–5",
+       "topRepMin": 3,
+       "topRepMax": 5,
+       "left": "2",
+       "addKg": 2.5,
+       "rest": "3 min",
+       "notes": "Log the added weight. Ramp with bodyweight sets, then added weight.",
+       "swap": "close-grip palms-up pulldown",
+       "backoff": {
+        "sets": 1,
+        "reps": "5–6",
+        "pct": 10,
+        "label": "Back-off"
+       }
+      },
+      {
+       "id": "ul-d1-ohp",
+       "name": "Standing Overhead Press",
+       "style": "strength",
+       "kind": "sets",
+       "log": "lift",
+       "equip": "Barbell",
+       "sets": "2 × 5",
+       "setCount": 2,
+       "repMin": 5,
+       "repMax": 5,
+       "left": "2",
+       "rest": "2–3 min",
+       "notes": "One warm-up set first.",
+       "swap": "seated dumbbell shoulder press"
+      },
+      {
+       "id": "ul-d1-pendlay",
+       "name": "Pendlay Row",
+       "style": "strength",
+       "kind": "sets",
+       "log": "lift",
+       "equip": "Barbell",
+       "sets": "2 × 5",
+       "setCount": 2,
+       "repMin": 5,
+       "repMax": 5,
+       "left": "2",
+       "rest": "2 min",
+       "notes": "Overhand. Bar back to the floor every rep. One warm-up set first.",
+       "swap": "barbell bent-over row, overhand"
+      },
+      {
+       "id": "ul-d1-pec",
+       "name": "Pec Deck or Flat DB Fly",
+       "style": "hd",
+       "equip": "Machine or dumbbells",
+       "sets": "1",
+       "reps": "8–10 @ 100%",
+       "rest": "None",
+       "notes": "No warm-up: benching has warmed your chest. The only set to failure today.",
+       "swap": "flat dumbbell fly",
+       "variants": "PECDECK"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Lower",
+     "style": "strength",
+     "weekType": "normal",
+     "time": "55–60 min",
+     "items": [
+      {
+       "id": "ul-d2-squat",
+       "name": "Back Squat",
+       "style": "strength",
+       "kind": "top",
+       "log": "lift",
+       "equip": "Barbell",
+       "topReps": "3–5",
+       "topRepMin": 3,
+       "topRepMax": 5,
+       "left": "2",
+       "addKg": 5,
+       "rest": "3–4 min",
+       "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. Set safety pins.",
+       "swap": "safety-bar or Smith squat",
+       "backoff": {
+        "sets": 1,
+        "reps": "5",
+        "pct": 10,
+        "label": "Back-off"
+       }
+      },
+      {
+       "id": "ul-d2-hexdl",
+       "name": "Hex-Bar Deadlift",
+       "style": "strength",
+       "kind": "top",
+       "log": "lift",
+       "equip": "Hex bar",
+       "topReps": "3–5",
+       "topRepMin": 3,
+       "topRepMax": 5,
+       "left": "2",
+       "addKg": 5,
+       "rest": "3 min",
+       "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. High handles if your bar has them.",
+       "swap": "heavy dumbbell deadlift",
+       "backoff": {
+        "sets": 1,
+        "reps": "5",
+        "pct": 10,
+        "label": "Back-off"
+       }
+      },
+      {
+       "id": "ul-d2-lunge",
+       "name": "DB Reverse Lunge",
+       "style": "strength",
+       "kind": "sets",
+       "log": "lift",
+       "equip": "Dumbbells",
+       "sets": "2 × 6–8 each leg",
+       "setCount": 2,
+       "repMin": 6,
+       "repMax": 8,
+       "left": "2",
+       "rest": "90 s",
+       "notes": "Each set is both legs. Running over an hour: one set.",
+       "swap": "dumbbell walking lunge"
+      },
+      {
+       "id": "ul-d2-calf",
+       "name": "Standing Calf Raise",
+       "style": "strength",
+       "kind": "sets",
+       "log": "lift",
+       "equip": "Machine",
+       "sets": "2 × 8–10",
+       "setCount": 2,
+       "repMin": 8,
+       "repMax": 10,
+       "left": "1",
+       "rest": "60 s",
+       "notes": "One warm-up set first.",
+       "swap": "single-leg dumbbell calf raise"
+      },
+      {
+       "id": "ul-d2-abwheel",
+       "name": "Ab-Wheel Rollout",
+       "style": "strength",
+       "kind": "sets",
+       "log": "bw",
+       "equip": "Ab wheel",
+       "sets": "2 × 8–12",
+       "setCount": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "left": "2",
+       "rest": "60 s",
+       "notes": "",
+       "swap": "plank, 2 × 30–45 s"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "Push",
+     "style": "hd",
+     "weekType": "normal",
+     "items": [
+      {
+       "id": "ul-d3-incfly",
+       "name": "DB Incline Fly",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 8 @ 100%",
+       "rest": "None",
+       "notes": "Superset into the incline press. Press warm-up 1 first, then the fly warm-up into press warm-up 2, then both working sets.",
+       "swap": "incline cable fly",
+       "pair": "A1"
+      },
+      {
+       "id": "ul-d3-incpress",
+       "name": "Incline Barbell Press",
+       "style": "hd",
+       "equip": "Barbell",
+       "sets": "2W + 1",
+       "reps": "12 @ 50%, 8 @ 70% → 6–8 @ 100%",
+       "rest": "2–3 min",
+       "notes": "Pre-exhausted by the fly, so expect less weight than a fresh press.",
+       "swap": "Smith incline press",
+       "pair": "A2"
+      },
+      {
+       "id": "ul-d3-dips",
+       "name": "Weighted Dips",
+       "style": "hd",
+       "equip": "Dip bars, dip belt",
+       "sets": "1W + 1",
+       "reps": "8 @ 60% → 6–10 @ 100%",
+       "rest": "2 min",
+       "notes": "Lean forward. Log added weight, or 0 for bodyweight.",
+       "swap": "bodyweight or machine dip"
+      },
+      {
+       "id": "ul-d3-lat",
+       "name": "DB Lateral Raise",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 8–10 @ 100%",
+       "rest": "None",
+       "notes": "Superset into the shoulder press: lateral warm-up into press warm-up, then both working sets.",
+       "swap": "cable lateral raise",
+       "pair": "B1"
+      },
+      {
+       "id": "ul-d3-dbpress",
+       "name": "Seated DB Shoulder Press",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 6–8 @ 100%",
+       "rest": "2 min",
+       "notes": "",
+       "swap": "machine shoulder press",
+       "pair": "B2"
+      },
+      {
+       "id": "ul-d3-ohext",
+       "name": "Overhead Tricep Extension",
+       "style": "hd",
+       "equip": "Dumbbell or EZ bar",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 8–10 @ 100%",
+       "rest": "None",
+       "notes": "Superset into the pushdown. Deep stretch, elbows in.",
+       "swap": "cable overhead extension",
+       "pair": "C1",
+       "variants": "OHEXT"
+      },
+      {
+       "id": "ul-d3-pushdown",
+       "name": "Tricep Pushdown",
+       "style": "hd",
+       "equip": "Cable",
+       "sets": "1",
+       "reps": "8–10 @ 100%",
+       "rest": "None",
+       "notes": "No warm-up: the extension has warmed your triceps.",
+       "swap": "machine pushdown",
+       "pair": "C2",
+       "variants": "PUSHDOWN"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "Pull",
+     "style": "hd",
+     "weekType": "normal",
+     "items": [
+      {
+       "id": "ul-d4-pulldown",
+       "name": "Close-Grip Palms-Up Pulldown",
+       "style": "hd",
+       "equip": "Cable",
+       "sets": "2W + 1",
+       "reps": "12 @ 50%, 10 @ 70% → 6–8 @ 100%",
+       "rest": "2 min",
+       "notes": "",
+       "swap": "close-grip palm-up chin-up"
+      },
+      {
+       "id": "ul-d4-row",
+       "name": "Barbell Bent-over Row, Underhand",
+       "style": "hd",
+       "equip": "Barbell",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 6–8 @ 100%",
+       "rest": "2 min",
+       "notes": "Underhand grip, as Dorian Yates did it.",
+       "swap": "chest-supported row"
+      },
+      {
+       "id": "ul-d4-onearm",
+       "name": "One-Arm DB Row",
+       "style": "hd",
+       "equip": "Dumbbell",
+       "sets": "1 per arm",
+       "reps": "8–10 @ 100%",
+       "rest": "90 s",
+       "notes": "",
+       "swap": "machine one-arm row",
+       "rows": [
+        "Left arm",
+        "Right arm"
+       ]
+      },
+      {
+       "id": "ul-d4-curl",
+       "name": "Standing Barbell Curl",
+       "style": "hd",
+       "equip": "Barbell or EZ bar",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 6–8 @ 100%",
+       "rest": "90 s",
+       "notes": "Strict, no swinging.",
+       "swap": "dumbbell curl",
+       "variants": "CURL"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Legs",
+     "style": "hd",
+     "weekType": "normal",
+     "items": [
+      {
+       "id": "ul-d5-hack",
+       "name": "Hack Squat or Leg Press",
+       "style": "hd",
+       "equip": "Machine",
+       "sets": "2W + 1",
+       "reps": "12 @ 50%, 10 @ 70% → 8–10 @ 100%",
+       "rest": "3 min",
+       "notes": "Pick hack squat or leg press; each keeps its own numbers.",
+       "swap": "Smith squat",
+       "variants": "HACKLP"
+      },
+      {
+       "id": "ul-d5-bss",
+       "name": "DB Bulgarian Split Squat",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1 per leg",
+       "reps": "8–10 @ 100%",
+       "rest": "90 s",
+       "notes": "Back foot on a bench.",
+       "swap": "Smith split squat"
+      },
+      {
+       "id": "ul-d5-rdl",
+       "name": "DB Romanian Deadlift",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 8–10 @ 100%",
+       "rest": "2 min",
+       "notes": "Stop 1 rep short of failure: a hinge to failure is where backs get hurt.",
+       "swap": "barbell Romanian deadlift"
+      },
+      {
+       "id": "ul-d5-calf",
+       "name": "Seated Calf Raise",
+       "style": "hd",
+       "equip": "Machine",
+       "sets": "1W + 1",
+       "reps": "10–12 @ 60% → 10–12 @ 100%",
+       "rest": "60 s",
+       "notes": "",
+       "swap": "calf press on the leg press"
+      },
+      {
+       "id": "ul-d5-carry",
+       "name": "Suitcase Carry",
+       "style": "strength",
+       "kind": "sets",
+       "log": "carry",
+       "equip": "Dumbbell or kettlebell, one hand",
+       "sets": "3 × 30 m each side",
+       "setCount": 3,
+       "repMin": 30,
+       "repMax": 30,
+       "left": "2",
+       "rest": "60 s",
+       "notes": "Each set is both sides. Start at about a third of bodyweight. Log the weight of one dumbbell.",
+       "swap": "hold still, 30 s each side"
+      },
+      {
+       "id": "ul-d5-shrug",
+       "name": "DB Shrug",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 10–12 @ 100%",
+       "rest": "90 s",
+       "notes": "Straight up, hold 1 second at the top. Straps are fine.",
+       "swap": "hex-bar shrug"
+      },
+      {
+       "id": "ul-d5-hlr",
+       "name": "Hanging Leg Raise",
+       "style": "hd",
+       "equip": "Pull-up bar",
+       "sets": "1",
+       "reps": "10–15 @ 100%",
+       "rest": "60 s",
+       "notes": "No swinging. Running over an hour: drop this first.",
+       "swap": "knee raise in the dip station"
+      }
+     ]
+    }
+   ]
   }
  }
 };
@@ -5651,7 +6547,7 @@ const PROGRAMME = {
 
 /* ---------- 2.1 Derived lookups (read-only, built once from the data) ---------- */
 
-// Returns {exerciseId: {plan, day, item}} for every exercise in both plans,
+// Returns {exerciseId: {plan, day, item}} for every exercise in all three plans,
 // plus the synthetic powerbuilding warm-up checklists (pb-dN-warmup).
 function buildExerciseIndex(programme){
   const out = {};
@@ -5664,6 +6560,10 @@ function buildExerciseIndex(programme){
     out[warmupId(d.n)] = {plan: "pb", day: d.n, item: warmupItem(programme.plans.pb, d)};
     d.items.forEach(item => { out[item.id] = {plan: "pb", day: d.n, item: item}; });
   });
+  // Upper, Lower, Push, Pull, Legs: one flat list of exercises per day; each item says its own style
+  if (programme.plans.ul) programme.plans.ul.days.forEach(d => (d.items || []).forEach(item => {
+    out[item.id] = {plan: "ul", day: d.n, item: item};
+  }));
   return out;
 }
 const EXERCISES = buildExerciseIndex(PROGRAMME);
@@ -5741,7 +6641,8 @@ function blockLength(cycle, b){
   return n >= 0 && n <= CONFIG.maxBlockWeeks ? n : CONFIG.blockWeeks;
 }
 // Takes the cycle and a block index. Returns the block's plan id.
-function blockPlan(cycle, b){ return b % 2 === 0 ? cycle.first : otherPlan(cycle.first); }
+// A cycle with "only" set (Upper, Lower, Push, Pull, Legs) runs that one plan in every block.
+function blockPlan(cycle, b){ return cycle.only || (b % 2 === 0 ? cycle.first : otherPlan(cycle.first)); }
 // Takes the cycle and a block index. Returns {at, pbWeeks}: weeks before the block, and how many were powerbuilding.
 function blockOffset(cycle, b){
   let at = 0, pbWeeks = 0;
@@ -6008,6 +6909,7 @@ function variantFor(planId, item, variantId){
 //   to two sets in fortnight 3, easy bike gains 5 minutes in fortnight 2, sprints stop in fortnight 3,
 //   and test week replaces Days 1 to 3 with test singles, Day 4 with stretching and bike, Day 5 with rest.
 function buildSession(planId, dayN, week, variantChoice){
+  if (planId === "ul") return buildUlSession(dayN, week, variantChoice);
   return planId === "hd" ? buildHdSession(dayN, variantChoice, week) : buildPbSession(dayN, week, variantChoice);
 }
 
@@ -6024,6 +6926,22 @@ function applyHdEasy(groups, dayN){
   }));
 }
 
+// Heavy Duty style. Takes the plan holding the item (Heavy Duty, or Upper, Lower, Push, Pull, Legs), the plan item,
+// the day number and the chosen variation (or null). Returns the session item: warm-up rows with their
+// percentages, then the working rows. Rule: the built item's plan is "hd", so every Heavy Duty rule applies to it.
+function hdBuiltItem(plan, item, dayN, v){
+  const labels = (v && v.rows) || item.rows || parseRows(item.sets);
+  const reps = (v && v.reps) || item.reps, pcts = planPercents({reps: reps});
+  return {
+    id: item.id, plan: "hd", day: dayN, name: item.name, pair: item.pair || null, kind: "hd", log: "hd", equip: item.equip,
+    setsText: v && v.rows ? plainSets(rowsToSets(v.rows) || item.sets) : plainSets(item.sets), repsText: reps, leftText: "", rest: item.rest, notes: item.notes, swap: "",
+    tag: item.tag || "", optional: !!item.optional, counted: !item.optional, skipped: false,
+    variants: item.variants ? plan.variants[item.variants] : null, variant: v ? v.id : null, unitHint: v && v.unit ? v.unit : null,
+    rows: labels.map((label, i) => ({label: label, role: /^Warm-up/.test(label) ? "warm" : "work", pct: pcts[i] != null ? pcts[i] : null})),
+    repMin: null, repMax: null, reps: reps, sourceSets: item.sets
+  };
+}
+
 function buildHdSession(dayN, variantChoice, week){
   const plan = PROGRAMME.plans.hd, day = plan.days.filter(d => d.n === dayN)[0];
   const easy = !!(week && week.easy);
@@ -6032,17 +6950,7 @@ function buildHdSession(dayN, variantChoice, week){
   day.groups.forEach(g => {
     let current = null, titled = false;
     g.items.forEach(item => {
-      const v = variantFor("hd", item, variantChoice[item.id]);
-      const labels = (v && v.rows) || item.rows || parseRows(item.sets);
-      const reps = (v && v.reps) || item.reps, pcts = planPercents({reps: reps});
-      const built = {
-        id: item.id, plan: "hd", day: dayN, name: item.name, pair: item.pair || null, kind: "hd", log: "hd", equip: item.equip,
-        setsText: v && v.rows ? plainSets(rowsToSets(v.rows) || item.sets) : plainSets(item.sets), repsText: reps, leftText: "", rest: item.rest, notes: item.notes, swap: "",
-        tag: item.tag || "", optional: !!item.optional, counted: !item.optional, skipped: false,
-        variants: item.variants ? plan.variants[item.variants] : null, variant: v ? v.id : null, unitHint: v && v.unit ? v.unit : null,
-        rows: labels.map((label, i) => ({label: label, role: /^Warm-up/.test(label) ? "warm" : "work", pct: pcts[i] != null ? pcts[i] : null})),
-        repMin: null, repMax: null, reps: reps, sourceSets: item.sets
-      };
+      const built = hdBuiltItem(plan, item, dayN, variantFor("hd", item, variantChoice[item.id]));
       // Consecutive items with the same pair letter (A1 + A2) form one superset block; the block carries the group's title once
       const letter = item.pair ? item.pair.charAt(0) : null;
       if (letter && current && current.pair === letter) current.items.push(built);
@@ -6121,6 +7029,108 @@ function buildPbSession(dayN, week, variantChoice){
     else { current = {title: null, pair: letterOf, items: [it]}; session.groups.push(current); }
   });
   return session;
+}
+
+// Upper, Lower, Push, Pull, Legs. Takes a day number, the week (from weekInfo) and {exerciseId: variationId}.
+// Returns the session. Rules: each exercise is built in its own style. "hd" exercises are Heavy Duty items
+// (warm-ups, one set to failure, every Heavy Duty rule); "strength" exercises are built by ulStrengthItem.
+// Consecutive exercises with the same pair letter form one superset block. The same every week.
+function buildUlSession(dayN, week, variantChoice){
+  const plan = PROGRAMME.plans.ul, day = plan.days.filter(d => d.n === dayN)[0];
+  const easy = !!(week && week.easy);
+  if (!day || day.rest) return {plan: "ul", n: dayN, title: day ? day.title : "Rest", time: "", timeEstimated: false, intro: "", notes: [], rest: true, groups: [], easy: easy};
+  const items = day.items.map(item => {
+    if (item.style !== "hd") return ulStrengthItem(item, dayN);
+    const it = hdBuiltItem(plan, item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
+    it.swap = item.swap || ""; it.ul = true;
+    return it;
+  });
+  const groups = [];
+  let current = null;
+  items.forEach(it => {
+    const letter = it.pair ? it.pair.charAt(0) : null;
+    if (letter && current && current.pair === letter) current.items.push(it);
+    else { current = {title: null, pair: letter, items: [it]}; groups.push(current); }
+  });
+  if (easy) applyUlEasy(items, dayN);
+  return {plan: "ul", n: dayN, title: day.title, time: day.time || hdSessionTime(groups), timeEstimated: !day.time, intro: "",
+    notes: easy ? [CONFIG.easy.ul.note] : [], rest: false, groups: groups, easy: easy};
+}
+
+// Upper, Lower, Push, Pull, Legs easy week. Takes the day's built items and the day number. Changes them in place.
+// Rules (numbers in CONFIG.easy.ul): on Heavy Duty days (keepHdDays) only the first keepFirst exercises are done;
+// top sets lose their back-off sets; every working set stops about "left" reps short of failure at last hard
+// week's weight. Heavy Duty-style exercises use the Heavy Duty easy-week target, the others ulEasyTarget.
+function applyUlEasy(items, dayN){
+  const E = CONFIG.easy.ul, hdDay = E.keepHdDays.indexOf(dayN) >= 0;
+  items.forEach((it, k) => {
+    if (hdDay && k >= E.keepFirst){ it.skipped = true; it.counted = false; it.optional = true; it.notes = "Not this week."; return; }
+    if (it.plan === "hd"){
+      it.deload = true;
+      it.rows.forEach(r => { if (r.role === "work") r.label = E.left + " shy of failure"; });
+    } else {
+      it.ulEasy = true;
+      it.rows = it.rows.filter(r => r.role !== "backoff").map(r => Object.assign({}, r, {left: E.left}));
+      it.leftText = E.left + " left";
+    }
+    it.notes = "Easy week: last hard week's weight, about " + E.left + " reps short of failure." + (it.notes ? " " + it.notes : "");
+  });
+}
+// Upper, Lower, Push, Pull, Legs easy week, strength exercises. Takes a row index, the args, last time's same set
+// and all of last time's sets. Returns {text, kg, reps}: last time's weight, about CONFIG.easy.ul.left fewer reps.
+function ulEasyTarget(i, a, lastSet, lastSets){
+  const left = Number(CONFIG.easy.ul.left);
+  const last = lastSet && isLogged(lastSet) && Number(lastSet.kg) > 0 ? lastSet : bestSet((lastSets || []).filter(x => x && isLogged(x)));
+  const kg = last ? Number(last.kg) || 0 : 0;
+  if (!(kg > 0)) return {text: "Easy week: a weight that leaves about " + left + " reps in the tank.", kg: null};
+  return {text: "Easy week: " + fmtLoad(kg, a.unit) + ", stop with about " + left + " reps left.", kg: kg, reps: Number(last.reps) || null};
+}
+
+// Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item.
+// Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "top" exercise
+//   (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage
+//   lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
+function ulStrengthItem(item, dayN){
+  const out = {
+    id: item.id, plan: "pb", ul: true, day: dayN, name: item.name, pair: item.pair || null, kind: item.kind === "top" ? "ultop" : "accessory", log: item.log,
+    equip: item.equip, setsText: item.sets || "", leftText: item.left || "", rest: item.rest || "", notes: item.notes || "",
+    swap: item.swap || "", tag: "", optional: false, counted: true, skipped: false, variants: null, variant: null, unitHint: null,
+    rows: [], repMin: item.repMin != null ? item.repMin : null, repMax: item.repMax != null ? item.repMax : null,
+    backoffPct: null, lift: null, checklist: null, rule: item.rule || null, swapNote: "", addKg: item.addKg || null
+  };
+  if (item.kind === "top"){
+    const bo = item.backoff || {sets: 0};
+    out.repMin = item.topRepMin; out.repMax = item.topRepMax; out.backoffPct = bo.pct || null;
+    out.setsText = "Ramp, top set of " + item.topReps + (bo.sets ? ", then " + bo.sets + " × " + bo.reps + " " + (bo.label || "back-off").toLowerCase() : "");
+    out.leftText = item.left + " left";
+    out.rows = [{label: "Top set", role: "top", reps: item.topReps, left: item.left}];
+    for (let i = 0; i < (bo.sets || 0); i++) out.rows.push({label: (bo.label || "Back-off") + (bo.sets > 1 ? " " + (i + 1) : ""), role: "backoff", reps: bo.reps, left: item.left});
+    return out;
+  }
+  const reps = out.repMin === out.repMax ? String(out.repMin) : out.repMin + "–" + out.repMax;
+  for (let i = 0; i < (item.setCount || 1); i++) out.rows.push({label: "Set " + (i + 1), role: "set", reps: reps, left: out.leftText});
+  return out;
+}
+
+// Upper, Lower, Push, Pull, Legs top set. Takes the item, last time's top set and the unit. Returns {text, kg, reps}.
+// Rules (the programme's top-set check, by reps left on last time's top set):
+//   top of the range (5) with the planned reps left or more, or 4+ left → add the exercise's step (2.5 kg upper
+//   body, 5 kg squat and hex bar; 1 plate on machines); 0 left or below the range → 5% lighter;
+//   otherwise same weight, one more rep. No reps left noted → same weight, note them.
+function ulTopTarget(item, last, unit){
+  if (!last || !isLogged(last)) return {text: "", kg: null};
+  const kg = Number(last.kg) || 0, reps = Number(last.reps) || 0, planned = parseLeft(item.rows[0].left), max = item.repMax, min = item.repMin;
+  const add = unit === "plates" ? 1 : (item.addKg || CONFIG.kgStep);
+  if (!(kg > 0)) return {text: "Aim for " + Math.min(max, reps + 1) + " reps with " + item.rows[0].left + " left.", kg: null, reps: Math.min(max, reps + 1)};
+  if (last.left === "" || last.left == null) return {text: fmtLoad(kg, unit) + " × " + reps + ". Note your reps left.", kg: kg, reps: reps};
+  const left = Number(last.left);
+  if ((reps >= max && left >= planned.min) || left >= planned.max + 2) return {text: "Add " + fmtLoad(add, unit) + ": " + fmtLoad(kg + add, unit) + " × " + min + "–" + max + ", " + item.rows[0].left + " left.", kg: kg + add, reps: min};
+  if (left <= 0 || reps < min){
+    const down = unit === "plates" ? Math.max(1, kg - 1) : Math.max(0, roundKg(kg * 0.95));
+    return {text: "Last time was too heavy. Use " + fmtLoad(down, unit) + " × " + min + "–" + max + ", " + item.rows[0].left + " left.", kg: down, reps: min};
+  }
+  const aim = Math.min(max, reps + 1);
+  return {text: "Same weight: " + fmtLoad(kg, unit) + " × " + aim + ", " + item.rows[0].left + " left.", kg: kg, reps: aim};
 }
 
 // Powerbuilding easy week. Takes a session item built with the first block's settings. Changes it in place.
@@ -6926,6 +7936,58 @@ function hdFirstGuess(item, pbSlot, unit){
   return {kg: kg, reps: range.min, from: g.from, why: g.why, baseText: reps ? fmtLoad(best.kg, unit) + " × " + best.reps : fmtLoad(best.kg, unit)};
 }
 
+// Upper, Lower, Push, Pull, Legs. Takes a slot, a plan id, an exercise id and a variation id (or null).
+// Returns {sets, date} for the newest logged sets of that exercise (and that variation), or null.
+// Looks at this week, last week, the variation history, then history by name. Swapped weeks don't count.
+function ulSourceSets(slot, planId, exId, variantId){
+  const meta = EXERCISES[exId]; if (!slot || !meta) return null;
+  const item = meta.item, list = item.variants ? (PROGRAMME.plans[planId].variants || {})[item.variants] || [] : null;
+  const first = list && list[0] ? list[0].id : null;
+  const ok = e => e && !e.replaced && (e.sets || []).some(isLogged) && (!variantId || !list || (e.variant || first) === variantId);
+  const cur = slot.entries && slot.entries[exId];
+  if (ok(cur)) return {sets: cur.sets, unit: cur.unit, date: cur.doneAt || slot.weekStart};
+  const lw = slot.lastWeek && slot.lastWeek.entries ? slot.lastWeek.entries[exId] : null;
+  if (ok(lw)) return {sets: lw.sets, unit: lw.unit, date: lw.doneAt || slot.lastWeek.weekStart};
+  const vh = (slot.varHistory || {})[exId + "|" + (list ? variantId || first : "-")];
+  if (vh && (vh.sets || []).some(isLogged)) return {sets: vh.sets, unit: vh.unit, date: vh.date};
+  const h = (slot.history || {})[keyOf(item.name)];
+  if (h && Number(h.reps) > 0 && (!variantId || !list || variantId === first)) return {sets: [{kg: h.kg, reps: h.reps, left: h.left}], unit: h.unit, date: h.date};
+  return null;
+}
+
+// Upper, Lower, Push, Pull, Legs first target. Takes an item of that plan, a row index, the unit and
+// {hd, pb} (the Heavy Duty and Powerbuilding slots). Returns {kg, reps, text} or null.
+// Rules: see CONFIG.ulFirstGuess.rules. The first source with logged sets in the same unit is used; its best
+//   estimated max, times the factor, gives the load for this row: a top set for 5 with 2 left, sets with reps
+//   left for the top of the range with the planned reps left, a Heavy Duty set for the bottom of the range
+//   to failure, a carry the same weight. Rounded down to the load step.
+function ulFirstGuess(item, i, unit, slots){
+  const g = ((CONFIG.ulFirstGuess || {}).list || []).filter(x => x.ul === item.id)[0], row = item.rows[i];
+  if (!g || !row || !slots) return null;
+  const sources = g.byVariant ? g.byVariant[item.variant] || [] : g.from;
+  let hit = null;
+  sources.some(src => {
+    const got = ulSourceSets(src.plan === "pb" ? slots.pb : slots.hd, src.plan, src.id, src.variant || null);
+    if (got && (got.unit || "kg") === unit){ hit = {src: src, got: got}; return true; }
+    return false;
+  });
+  if (!hit) return null;
+  const best = hit.got.sets.filter(isLogged).reduce((b, x) => { const em = estMax(x.kg, x.reps, x.left); return !b || em > b.em ? {em: em, s: x} : b; }, null);
+  if (!best || !(best.em > 0)) return null;
+  const em = best.em * g.factor, name = EXERCISES[hit.src.id].item.name;
+  let reps, left;
+  const rowRange = t => { const n = String(t || "").match(/\d+/g); return n ? {min: Number(n[0]), max: Number(n[n.length - 1])} : null; };
+  if (g.mode === "same"){ reps = null; left = null; }
+  else if (g.mode === "top" || g.mode === "sets"){ const r = rowRange(row.reps); reps = r ? r.max : 5; left = (parseLeft(row.left) || {min: 0}).min; }
+  else { const rr = repRange(item); reps = rr ? rr.min : 8; left = 0; }
+  const raw = g.mode === "same" ? Number(best.s.kg) : em / (1 + (reps + left) / PROGRAMME.plans.pb.estimatedMax.divisor);
+  const step = loadStep(raw, unit), kg = g.mode === "same" ? raw : unit === "plates" ? Math.max(1, Math.floor(raw)) : Math.max(step, Math.floor(raw / step) * step);
+  const base = fmtLoad(Number(best.s.kg), unit) + " × " + best.s.reps + (best.s.left !== "" && best.s.left != null ? " with " + best.s.left + " left" : "");
+  return {kg: kg, reps: g.mode === "same" ? null : (g.mode === "hd" ? reps : rowRange(row.reps).min), from: "firstGuess",
+    text: "First time: about " + fmtLoad(kg, unit) + (g.mode === "same" ? "" : " × " + row.reps) + ". From your " + PLAN_NAMES_PLAIN[hit.src.plan] + " " + name + " (" + base + ")" + (g.note ? "; " + g.note : "") + "."};
+}
+const PLAN_NAMES_PLAIN = {hd: "Heavy Duty", pb: "Powerbuilding"};
+
 /* ---------- Heavy Duty intensity techniques: forced reps and rest-pause ---------- */
 // Takes a week from weekInfo. Returns {phase, label, max, capped, week, of} for a Heavy Duty week, or null.
 // Rules: week 1 of a block is re-entry (none), the last week is the peak (two a day), weeks between are
@@ -7101,7 +8163,7 @@ function readExportFile(text){
     throw new Error("This isn't a week from this app. Use a file made with Export week.");
   if (data.version != null && CONFIG.readableVersions.indexOf(Number(data.version)) < 0)
     throw new Error("This file comes from a newer app. Update the app, then try again.");
-  const plan = data.plan === "pb" ? "pb" : "hd";
+  const plan = data.plan === "pb" || data.plan === "ul" ? data.plan : "hd";
   return {data: data, plan: plan};
 }
 
@@ -7355,6 +8417,7 @@ function rowTarget(item, i, a){
   const lastSet = lastSets ? lastSets[i] : null;
   const row = item.rows[i] || {};
   if (item.easy) return easyPbTarget(item, i, a, lastSets);
+  if (item.ulEasy) return ulEasyTarget(i, a, lastSet, lastSets);
   if (item.plan === "hd" && item.deload && row.role === "work") return hdDeloadTarget(i, a, lastSet, lastSets);
   if (item.plan === "hd"){
     const own = nextTargetHd(item, i, lastSet, a.unit, a.streak || 0, a.last && a.last.fromHistory ? a.last.gapWeeks : null);
@@ -7362,6 +8425,8 @@ function rowTarget(item, i, a){
     if (own.kg == null && !a.last && i === firstWorkRow(item)){
       const fg = hdFirstGuess(item, a.pbSlot, a.unit);
       if (fg) return {text: "First time: about " + fmtLoad(fg.kg, a.unit) + " × " + fg.reps + "+. From your " + fg.from + " (" + fg.baseText + "). " + fg.why, kg: fg.kg, reps: fg.reps, from: "firstGuess"};
+      const ug = a.ulSlots ? ulFirstGuess(item, i, a.unit, a.ulSlots) : null;
+      if (ug) return ug;
     }
     const p = a.partner;
     // Same exercise earlier this week (Legs A → Legs B): start from that result. Main set only, same unit only.
@@ -7369,6 +8434,10 @@ function rowTarget(item, i, a){
       return {text: "Same as your Day " + p.day + (p.weekday ? " (" + p.weekday + ")" : "") + " this week: " + fmtLoad(p.kg, a.unit) + " × " + p.reps + " clean.",
         kg: Number(p.kg), reps: Number(p.reps), from: "partner"};
     return own;
+  }
+  if (row.role === "top" && item.kind === "ultop"){
+    const t = ulTopTarget(item, lastSet, a.unit);
+    return t.kg == null && !a.last && a.ulSlots ? ulFirstGuess(item, i, a.unit, a.ulSlots) || t : t;
   }
   if (row.role === "top"){
     const lastDate = a.last ? (a.last.fromHistory ? a.last.histDate : a.lastWeekStart) : null;
@@ -7381,7 +8450,9 @@ function rowTarget(item, i, a){
     return Object.assign(backoffTarget(topKg, item.backoffPct, a.unit), {reps: Number(row.reps) || null});
   }
   if (row.role === "test" || row.role === "check" || row.role === "warm") return {text: "", kg: null};
-  return nextAccessory(item, i, lastSets, a.unit);
+  const acc = nextAccessory(item, i, lastSets, a.unit);
+  if (acc.kg == null && item.ul && !a.last && a.ulSlots){ const ug = ulFirstGuess(item, i, a.unit, a.ulSlots); if (ug) return ug; }
+  return acc;
 }
 
 // Heavy Duty. Takes an item, a row index and the same args as rowTarget. Returns the warm-up line data:
@@ -7665,7 +8736,7 @@ function newExtra(name, unit, setCount, idSeed){
 // Takes an archive {hd: [exports], pb: [exports]}, a plan id, an export and the most weeks to keep.
 // Returns a new archive with that week added (replacing the same week if present), newest first.
 function archiveAdd(archive, planId, exp, max){
-  const out = {hd: (archive && archive.hd) || [], pb: (archive && archive.pb) || []};
+  const out = {hd: (archive && archive.hd) || [], pb: (archive && archive.pb) || [], ul: (archive && archive.ul) || []};
   if (!exp || !exp.weekStart) return out;
   const slim = {weekStart: exp.weekStart, entries: exp.entries || {}, extras: cleanExtras(exp.extras)};
   out[planId] = [slim].concat(out[planId].filter(w => w.weekStart !== exp.weekStart))
@@ -7762,14 +8833,14 @@ function freshSlot(weekStart){
 }
 // Takes the whole state and a plan id. Returns that plan's slot.
 // Rule: Heavy Duty lives at the top level, exactly where version 1 kept it; powerbuilding lives in state.pb.
-function slotOf(state, plan){ return plan === "pb" ? state.pb : state; }
+function slotOf(state, plan){ return plan === "pb" ? state.pb : plan === "ul" ? state.ul : state; }
 
 // Takes whatever was stored (or null) and today. Returns a complete, current state.
 // Rules: version 1 data loads unchanged; moved calf ids are renamed; missing parts are added.
 function normaliseState(raw, today){
   const base = Object.assign(freshSlot(laterOf(CONFIG.defaultCycleStart, mondayOf(today))), {
     ui: {tab: "train", day: 1, varOpen: false, dismissedMiss: {}, helpSeen: false, planView: null, openEx: null, finder: {}},
-    cycle: null, pb: null
+    cycle: null, pb: null, ul: null, ulCycle: null, activePlan: null
   });
   const s = raw && typeof raw === "object" && typeof raw.entries === "object" ? raw : {};
   const st = Object.assign(base, s, {ui: Object.assign(base.ui, s.ui || {})});
@@ -7809,11 +8880,36 @@ function normaliseState(raw, today){
     if (e) Object.keys(e).slice(0, 2000).forEach(k => { if (/^\d{1,4}$/.test(k) && typeof e[k] === "boolean") clean[k] = e[k]; });
     if (Object.keys(clean).length) st.cycle.easy = clean; else delete st.cycle.easy;
   }
+  // Upper, Lower, Push, Pull, Legs: its own slot and its own one-plan cycle; the block cycle above is left alone
+  if (st.activePlan !== "ul") st.activePlan = null;
+  st.ulDecided = !!st.ulDecided;
+  if (st.ul && typeof st.ul === "object"){
+    st.ul = Object.assign(freshSlot(st.ul.weekStart || mondayOf(today)), st.ul);
+    st.ul.ui = Object.assign({dismissedMiss: {}}, st.ul.ui || {});
+  } else st.ul = null;
+  const uc = objOr(st.ulCycle, null);
+  st.ulCycle = uc && parseISO(uc.start) ? {start: mondayOf(uc.start), first: "ul", only: "ul", lengths: [], easy: uc.easy} : null;
+  if (st.ulCycle && !objOr(st.ulCycle.easy, null)) delete st.ulCycle.easy;
   if (st.pb && typeof st.pb === "object"){
     st.pb = Object.assign(freshSlot(st.pb.weekStart || mondayOf(today)), st.pb);
     st.pb.ui = Object.assign({dismissedMiss: {}}, st.pb.ui || {});
   }
   return st;
+}
+// Takes the state and today. Starts Upper, Lower, Push, Pull, Legs as the plan to follow from this week:
+// its own slot and its own one-plan cycle. Heavy Duty, Powerbuilding and the block cycle are not touched.
+// Changes state in place.
+// Rules: started on a Saturday or Sunday, the plan begins the coming Monday; on a weekday, this week, and the
+// days already gone by are not asked about as missed days.
+function startUl(state, today){
+  const dow = dayOfWeek(today), week = dow >= 6 ? addDays(mondayOf(today), 7) : mondayOf(today);
+  if (!state.ulCycle) state.ulCycle = {start: week, first: "ul", only: "ul", lengths: []};
+  if (!state.ul){
+    state.ul = freshSlot(week);
+    if (dow < 6) for (let n = 1; n < dow; n++) state.ul.ui.dismissedMiss[n] = true;
+  }
+  state.activePlan = "ul";
+  return state;
 }
 // Takes the state and today. Adds the powerbuilding slot once the cycle is known. Changes state in place.
 function ensurePbSlot(state, today){
@@ -7857,8 +8953,8 @@ function themeSave(t){
 // Returns {hd: [weeks], pb: [weeks]}, empty lists when nothing is saved.
 function archiveLoad(){
   try { const raw = window.localStorage.getItem(CONFIG.archiveStorageKey), a = raw ? JSON.parse(raw) : null;
-    return {hd: a && Array.isArray(a.hd) ? a.hd : [], pb: a && Array.isArray(a.pb) ? a.pb : []}; }
-  catch (e){ return {hd: [], pb: []}; }
+    return {hd: a && Array.isArray(a.hd) ? a.hd : [], pb: a && Array.isArray(a.pb) ? a.pb : [], ul: a && Array.isArray(a.ul) ? a.ul : []}; }
+  catch (e){ return {hd: [], pb: [], ul: []}; }
 }
 // Takes the archive. Saves it. Returns true on success.
 function archiveSave(a){
@@ -7901,7 +8997,7 @@ function todayISO(){ return toISO(new Date()); }
 const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // A word the user can tap for a one-line explanation
 function term(key, label){ return '<button type="button" class="term" data-term="' + key + '">' + esc(label) + "</button>"; }
-const PLAN_NAMES = {hd: PROGRAMME.plans.hd.name, pb: PROGRAMME.plans.pb.name};
+const PLAN_NAMES = {hd: PROGRAMME.plans.hd.name, pb: PROGRAMME.plans.pb.name, ul: PROGRAMME.plans.ul.name};
 
 /* ---------- 3.2 State, saving and context ---------- */
 // Runs an extra (hints, guides) that must never stop the page drawing. On an error: reports it, returns fallback.
@@ -7909,17 +9005,24 @@ function safe(fn, fallback, where){
   try { return fn(); } catch (err){ if (window.reportAppError) window.reportAppError(err, where); return fallback; }
 }
 let storageOK = storageAvailable();
-let state = normaliseState(storageLoad(), todayISO());
+const savedAtStart = storageLoad();
+let state = normaliseState(savedAtStart, todayISO());
 safe(() => hdSeedFromArchive(state, archiveLoad()), null, "history refill");
 if (state.ui.tab !== "plan") state.ui.tab = "train";
 ensurePbSlot(state, todayISO());
+// 6 December 2026: a save made before this version (it has no ulDecided) moves to Upper, Lower, Push, Pull, Legs
+// once. New setups choose on the setup panel. Going back to the blocks afterwards (Plans, Blocks) is kept.
+if (savedAtStart && typeof savedAtStart === "object" && savedAtStart.entries && !("ulDecided" in savedAtStart)){ startUl(state, todayISO()); state.ulDecided = true; }
 
 let saveTimer = null;
 function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { if (!storageSave(state)){ storageOK = false; renderStorageWarning(); } }, CONFIG.saveDelayMs);
 }
-function cycleOf(){ return state.cycle || {start: CONFIG.defaultCycleStart, first: CONFIG.defaultFirstPlan}; }
+// True when there is a plan to show: the block cycle is set up, or Upper, Lower, Push, Pull, Legs is the plan followed.
+function planReady(){ return !!state.cycle || (state.activePlan === "ul" && !!state.ulCycle); }
+// The cycle the app runs on: Upper, Lower, Push, Pull, Legs has its own one-plan cycle when it is the plan followed.
+function cycleOf(){ return state.activePlan === "ul" && state.ulCycle ? state.ulCycle : state.cycle || {start: CONFIG.defaultCycleStart, first: CONFIG.defaultFirstPlan}; }
 // {exerciseId: variationId}: this week's pick, else last week's
 function variantChoice(slot){
   const out = {};
@@ -7956,12 +9059,14 @@ function partnerFor(c, item){
 function rowArgs(c, item){
   return {entry: c.slot.entries[item.id], last: lastEntryFor(c.slot, item, c.today, c.cycle), unit: unitOf(c.slot.units, item),
     streak: (c.slot.loadedStreaks || {})[item.id] || 0, cycle: c.cycle, lastWeekStart: c.slot.lastWeek ? c.slot.lastWeek.weekStart : null,
-    partner: partnerFor(c, item), pbSlot: item.plan === "hd" ? slotOf(state, "pb") : null};
+    partner: partnerFor(c, item), pbSlot: item.plan === "hd" ? slotOf(state, "pb") : null,
+    ulSlots: item.ul ? {hd: state, pb: state.pb} : null};
 }
 // Training day number for today in this slot's week, or 0
 function todaysDay(c){ return c.slot.weekStart === c.now.weekStart && !c.now.before && dayOfWeek(c.today) <= CONFIG.trainingDays ? dayOfWeek(c.today) : 0; }
 function weekLabel(plan, w){
   if (w.before) return "Starts " + fmtDayDate(w.weekStart);
+  if (plan === "ul") return "Week " + (w.weekIndex + 1) + (w.easy ? " · easy week" : "");
   if (plan === "hd") return "Week " + w.blockWeek + " of " + w.blockWeeks + (w.easy ? " · easy week" : "");
   if (w.easy) return "Easy week";
   if (w.testWeek) return "Test week";
@@ -7972,6 +9077,7 @@ function weekLabel(plan, w){
 function renderHeader(c){
   const td = parseISO(c.today);
   $("#header-date").textContent = td ? weekdayName(c.today) + " " + td.getDate() + " " + MONTHS[td.getMonth()] : "";
+  if (c.plan === "ul"){ $("#header-plan").textContent = PLAN_NAMES.ul; $("#header-week").textContent = weekLabel("ul", c.now); $("#header-swap").textContent = ""; return; }
   if (!state.cycle){ $("#header-plan").textContent = "Training Tracker"; $("#header-week").textContent = "Set up your plans to begin."; $("#header-swap").textContent = ""; return; }
   $("#header-plan").textContent = PLAN_NAMES[c.plan];
   $("#header-week").innerHTML = term(c.plan === "pb" ? "weekab" : "block", weekLabel(c.plan, c.now));
@@ -7981,14 +9087,14 @@ function renderHeader(c){
 }
 function renderStorageWarning(){ $("#storage-warning").hidden = storageOK; }
 function renderSetup(){
-  const show = !state.cycle;
+  const show = !state.cycle && state.activePlan !== "ul";
   $("#setup-panel").hidden = !show;
   if (!show) return;
   if (!$("#setup-start").value) $("#setup-start").value = CONFIG.defaultCycleStart;
   const first = $$('input[name="setup-first"]');
   if (!first.some(i => i.checked)) first.forEach(i => { i.checked = i.value === CONFIG.defaultFirstPlan; });
 }
-function renderHelp(){ $("#help-panel").hidden = !state.cycle || !!state.ui.helpSeen; }
+function renderHelp(){ $("#help-panel").hidden = !planReady() || !!state.ui.helpSeen; }
 
 /* ---------- 3.4 Train view ---------- */
 function ringSVG(frac, size, label){
@@ -8027,7 +9133,7 @@ function renderWeekBanner(c){
     '<div class="button-row"><button type="button" class="button button--primary" data-open-new-week>Start new week</button><button type="button" class="button" data-export>Export this week first</button></div></div>';
   else if (c.slot.weekStart > c.now.weekStart) html = '<div class="notice"><p>This log starts ' + esc(fmtDayDate(c.slot.weekStart)) + ".</p></div>";
   if (!c.now.before && c.slot.weekStart === c.now.weekStart){
-    if (c.slotWeek.easy) html += '<div class="notice"><p><strong>Easy week.</strong> ' + (c.plan === "hd"
+    if (c.slotWeek.easy) html += '<div class="notice"><p><strong>Easy week.</strong> ' + (c.plan === "ul" ? esc(CONFIG.easy.ul.note.replace(/^Easy week\. /, "")) : c.plan === "hd"
       ? "Same weights as last time, fewer exercises, and every main set stops about " + CONFIG.easy.hd.left + " reps short of failure. Nothing to beat this week."
       : "Same exercises, lighter. Main lifts " + CONFIG.easy.pb.mainSets + " × " + CONFIG.easy.pb.mainReps + ", about half the other sets, no carries or sprints. Nothing to beat this week.") + "</p></div>";
     else if (easyNudgeText(c)) html += '<div class="notice notice--warn"><p>' + esc(easyNudgeText(c)) + '</p><div class="button-row"><button type="button" class="button" data-go-calendar>Choose an easy week</button></div></div>';
@@ -8665,7 +9771,7 @@ let extraTimer = null;
 let upNextVisible = true;
 function renderFab(c){
   const day = sessionOf(c, state.ui.day), n = day && !day.rest ? nextSet(c.slot, day) : null;
-  $("#next-fab").hidden = state.ui.tab !== "train" || !state.cycle || !day || day.rest || !n || upNextVisible || !!state.ui.openEx;
+  $("#next-fab").hidden = state.ui.tab !== "train" || !planReady() || !day || day.rest || !n || upNextVisible || !!state.ui.openEx;
   if (n){
     const e = c.slot.entries[n.item.id];
     $("#next-fab-title").textContent = n.kind === "repl" && e && e.repl.name.trim() ? e.repl.name.trim() : n.item.name;
@@ -8675,7 +9781,7 @@ function renderFab(c){
 function renderHazard(c){
   const bar = $("#hazard-bar");
   let html = "";
-  if (state.cycle && c.slot.weekStart === c.now.weekStart){
+  if (planReady() && c.slot.weekStart === c.now.weekStart){
     const ask = unansweredDay(c.slot, c.sessions, c.today);
     const days = Object.keys(c.slot.missedDays || {}).map(Number).sort((a, b) => a - b);
     if (ask){
@@ -8781,7 +9887,7 @@ function planLogStarted(c, plan){
 }
 // Takes the view context. Returns the line to show when you have trained hard for a long stretch, else "".
 function easyNudgeText(c){
-  if (!state.cycle || c.now.before || c.now.easy || c.now.hardRun < CONFIG.easy.nudgeWeeks) return "";
+  if (!planReady() || c.now.before || c.now.easy || c.now.hardRun < CONFIG.easy.nudgeWeeks) return "";
   // An easy week already planned for the next two weeks (after a test week, say) makes the nudge unnecessary
   for (let k = 1; k <= 2; k++) if (weekInfo(c.cycle, addDays(c.now.weekStart, 7 * k)).easy) return "";
   return "You have trained hard for " + weekWord(c.now.hardRun) + " in a row. An easy week now helps your next hard weeks go better.";
@@ -8878,6 +9984,7 @@ function renderCalendar(c){
     (show < 24 ? '<button type="button" class="button" data-cal-more>Show more blocks</button>' : "") +
     (state.cycle && !c.now.before ? '<button type="button" class="button" data-cal-switch>Switch to ' + esc(PLAN_NAMES[otherPlan(c.plan)]) + " this week</button>" : "") +
     (hasUpcomingChanges(c.cycle, c.today) ? '<button type="button" class="button button--quiet" data-cal-reset>Set upcoming blocks to ' + weekWord(CONFIG.blockWeeks) + "</button>" : "") +
+    '<button type="button" class="button" data-ul-on>Follow ' + esc(PLAN_NAMES.ul) + " instead</button>" +
     "</div>";
   box.innerHTML = html;
 }
@@ -8939,20 +10046,59 @@ $("#view-train").addEventListener("click", ev => {
 
 /* ---------- 3.6 Plan view ---------- */
 function renderPlanView(c){
-  const view = state.ui.planView || c.plan, section = state.ui.planSection === "blocks" ? "blocks" : "plan";
+  const ul = c.plan === "ul", ids = ul ? ["ul", "hd", "pb"] : PLAN_IDS.concat(["ul"]);
+  const view = ids.indexOf(state.ui.planView) >= 0 ? state.ui.planView : c.plan, section = state.ui.planSection === "blocks" ? "blocks" : "plan";
   $("#plan-sections").innerHTML = [["plan", "Plan"], ["blocks", "Blocks"]].map(x => '<button type="button" class="button" data-plan-section="' + x[0] + '" aria-pressed="' + (x[0] === section) + '" aria-controls="plan-section-' + x[0] + '">' + x[1] + "</button>").join("");
   $("#plan-section-plan").hidden = section !== "plan";
   $("#plan-section-blocks").hidden = section !== "blocks";
-  $("#plan-switch").innerHTML = PLAN_IDS.map(p => '<button type="button" class="button" data-plan-view="' + p + '" aria-pressed="' + (p === view) + '">' + esc(PLAN_NAMES[p]) + "</button>").join("");
-  $("#plan-switch-note").textContent = view === c.plan ? "This is your plan right now. Log sets on the Today page." : "Viewing only. You start this plan again on " + fmtDayDate(nextWeekForPlan(c.cycle, view, c.today)) + ".";
-  renderCalendar(c);
+  $("#plan-switch").innerHTML = ids.map(p => '<button type="button" class="button" data-plan-view="' + p + '" aria-pressed="' + (p === view) + '">' + esc(PLAN_NAMES[p]) + "</button>").join("");
+  $("#plan-switch-note").textContent = view === c.plan ? "This is your plan right now. Log sets on the Today page."
+    : ul ? "Viewing only. Paused while you follow " + PLAN_NAMES.ul + ". Its logs are kept."
+    : view === "ul" ? "Viewing only. To follow it, open Blocks." : "Viewing only. You start this plan again on " + fmtDayDate(nextWeekForPlan(c.cycle, view, c.today)) + ".";
+  if (ul) renderUlBlocks(c); else renderCalendar(c);
   renderTodayCard(c, view);
   const plan = PROGRAMME.plans[view];
   const t = view === c.plan ? todaysDay(c) : 0;
   $("#week-tiles").innerHTML = plan.days.map(d => '<a class="week-tile' + (d.rest ? " week-tile--rest" : "") + (d.n === t ? " is-today" : "") + '" href="#plan-' + view + "-day-" + d.n + '"' + (d.n === t ? ' aria-current="date"' : "") + '><span class="week-tile__n">' + d.n + "</span><span>" + esc(d.title) + (d.n === t ? "<br>Today" : "") + "</span></a>").join("") +
     '<span class="week-tile week-tile--rest"><span class="week-tile__n">6</span><span>Rest</span></span><span class="week-tile week-tile--rest"><span class="week-tile__n">7</span><span>Rest</span></span>';
-  $("#plan-guide").innerHTML = view === "hd" ? hdGuideHTML() : pbGuideHTML();
-  $("#plan-days").innerHTML = plan.days.map(d => view === "hd" ? hdDayTableHTML(d, view === c.plan) : pbDayTableHTML(d, view === c.plan)).join("");
+  $("#plan-guide").innerHTML = view === "hd" ? hdGuideHTML() : view === "ul" ? ulGuideHTML() : pbGuideHTML();
+  $("#plan-days").innerHTML = plan.days.map(d => view === "hd" ? hdDayTableHTML(d, view === c.plan) : view === "ul" ? ulDayTableHTML(d, view === c.plan) : pbDayTableHTML(d, view === c.plan)).join("");
+}
+// Upper, Lower, Push, Pull, Legs: the Blocks section. This plan has no blocks: it says so, keeps the way back
+// to Heavy Duty and Powerbuilding, and holds the easy-week choice.
+function renderUlBlocks(c){
+  const box = $("#calendar"); if (!box) return;
+  box.innerHTML = '<h2 id="calendar-title" tabindex="-1">Blocks</h2>' +
+    '<p>You are following <strong>' + esc(PLAN_NAMES.ul) + "</strong>, the same five days every week. Heavy Duty and Powerbuilding blocks are paused, and their logs are kept.</p>" +
+    ulEasyHTML(c) +
+    '<div class="button-row"><button type="button" class="button" data-ul-off>Go back to Heavy Duty and Powerbuilding blocks</button></div>';
+}
+// Upper, Lower, Push, Pull, Legs: the easy-week buttons (filled in by the easy-week slice).
+// Rule: this week and next week can be made easy (or back to normal); weeks already finished can't change.
+function ulEasyHTML(c){
+  const cy = c.cycle, rows = [0, 1].map(k => {
+    const date = addDays(c.now.weekStart, 7 * k), w = weekInfo(cy, date);
+    return '<li>' + esc((k ? "Next week, " : "This week, ") + fmtRange(date)) + ": <strong>" + (w.easy ? "easy" : "normal") + "</strong> " +
+      '<button type="button" class="button button--quiet" data-ul-easy="' + w.weekIndex + '">' + (w.easy ? "Make it normal" : "Make it easy") + "</button></li>";
+  }).join("");
+  return '<h3>Easy weeks</h3><p class="small">' + esc(CONFIG.easy.ul.note) + '</p><ul class="plain-list">' + rows + "</ul>";
+}
+function ulGuideHTML(){
+  const p = PROGRAMME.plans.ul;
+  return '<p class="small plan-summary">' + esc(p.summary) + "</p>" + guide("How to read this plan", p.legend.map(l => "<p>" + esc(l) + "</p>").join("") +
+    "<p>Ramp up to a top set: " + p.ramp.map(r => r.label + " × " + r.reps).join(", ") + ".</p>") +
+    guide("First targets", (CONFIG.ulFirstGuess.rules || []).map(r => "<p>" + esc(r) + "</p>").join(""));
+}
+function ulDayTableHTML(d, current){
+  const id = "plan-ul-day-" + d.n;
+  if (d.rest) return '<section class="plan-day" id="' + id + '" aria-labelledby="' + id + '-title"><div class="plan-day__head"><h2 id="' + id + '-title">Day ' + d.n + ': Rest</h2></div><p class="small">Rest day. Nothing to log.</p></section>';
+  const setsOf = it => it.style === "hd" ? plainSets(it.sets) : it.kind === "top" ? "Ramp, top set" + (it.backoff ? ", " + it.backoff.sets + " back-off" : "") : it.sets;
+  const repsOf = it => it.style === "hd" ? it.reps : it.kind === "top" ? it.topReps + " (" + it.left + " left)" + (it.backoff ? ", back-off " + it.backoff.reps + ", " + it.backoff.pct + "% lighter" : "") : it.left + " left";
+  return '<section class="plan-day" id="' + id + '" aria-labelledby="' + id + '-title"><div class="plan-day__head"><h2 id="' + id + '-title">Day ' + d.n + ": " + esc(d.title) + (d.time ? " (" + esc(d.time) + ")" : "") + "</h2>" +
+    (current ? '<button type="button" class="button button--primary" data-open-day="' + d.n + '">Open in Train</button>' : "") + "</div>" +
+    '<div class="table-scroll" tabindex="0" role="region" aria-label="Day ' + d.n + ' exercises"><table class="plan-table"><thead><tr><th scope="col">Exercise</th><th scope="col">Equipment</th><th scope="col">Sets</th><th scope="col">Reps</th><th scope="col">Rest</th><th scope="col">Notes and swap</th></tr></thead><tbody>' +
+    d.items.map(it => "<tr><td><strong>" + esc(it.name) + "</strong>" + (it.pair ? ' <span class="exercise__tag">Superset ' + esc(it.pair) + "</span>" : "") + "</td><td>" + esc(it.equip) + "</td><td>" + esc(setsOf(it)) + "</td><td>" + esc(repsOf(it)) + "</td><td>" + esc(it.rest) + "</td><td>" + esc(it.notes + (it.swap ? (it.notes ? " " : "") + "Swap: " + it.swap + "." : "")) + "</td></tr>").join("") +
+    "</tbody></table></div></section>";
 }
 function renderTodayCard(c, view){
   if (view !== c.plan){ $("#today-card").innerHTML = ""; return; }
@@ -9252,7 +10398,7 @@ function renderAll(){
   try { renderAllInner(); } finally { rendering = false; }
 }
 function renderAllInner(){
-  if (state.cycle){
+  if (planReady()){
     const w = weekInfo(cycleOf(), todayISO());
     if (!w.before){ const sl = slotOf(state, w.plan); if (sl) alignEmptySlot(sl, w.weekStart); }
   }
@@ -9261,7 +10407,7 @@ function renderAllInner(){
   renderStorageWarning();
   renderSetup();
   renderHelp();
-  const ready = !!state.cycle;
+  const ready = planReady();
   $("#view-train").hidden = !ready || state.ui.tab !== "train";
   $("#view-plan").hidden = !ready || state.ui.tab !== "plan";
   $("#view-hist").hidden = !ready || state.ui.tab !== "history";
@@ -9277,7 +10423,7 @@ function renderAllInner(){
 }
 // The open exercise shows as a sheet over Today: dim the page behind it and stop it scrolling
 function syncExerciseSheet(){
-  const open = state.ui.tab === "train" && !!state.cycle && ((!!state.ui.openEx && !!$("#ex-" + state.ui.openEx)) || (!!state.ui.openExtra && !!$("#extra-" + state.ui.openExtra)));
+  const open = state.ui.tab === "train" && planReady() && ((!!state.ui.openEx && !!$("#ex-" + state.ui.openEx)) || (!!state.ui.openExtra && !!$("#extra-" + state.ui.openExtra)));
   $("#sheet-scrim").hidden = !open;
   document.body.classList.toggle("has-sheet", open);
   syncSheetHistory(open);
@@ -9353,6 +10499,10 @@ function readStart(inputSel, noteSel, errSel){
   return r;
 }
 $("#setup-start").addEventListener("change", () => readStart("#setup-start", "#setup-start-note", "#setup-start-error"));
+$("#button-setup-ul").addEventListener("click", () => {
+  startUl(state, todayISO()); state.ulDecided = true; state.ui.tab = "train"; openToday(); save(); renderAll();
+  toast("You are following " + PLAN_NAMES.ul + ".");
+});
 $("#button-setup-save").addEventListener("click", () => {
   const r = readStart("#setup-start", "#setup-start-note", "#setup-start-error");
   if (r.error){ $("#setup-start").focus(); return; }
@@ -9498,6 +10648,16 @@ $("#calendar").addEventListener("toggle", ev => {
 }, true);
 $("#view-plan").addEventListener("click", ev => {
   const p = ev.target.closest("[data-plan-view]"); if (p){ state.ui.planView = p.dataset.planView; save(); renderAll(); return; }
+  const ue = ev.target.closest("[data-ul-easy]");
+  if (ue && state.ulCycle){
+    const i = +ue.dataset.ulEasy, date = addDays(mondayOf(state.ulCycle.start), 7 * i), want = !weekInfo(state.ulCycle, date).easy;
+    state.ulCycle = Object.assign(withEasyWeek(state.ulCycle, i, want ? true : null), {only: "ul"});
+    save(); renderAll(); toast((want ? "Easy week set for " : "Normal week set for ") + fmtRange(date) + ".");
+    const b = $('[data-ul-easy="' + i + '"]'); if (b) b.focus({preventScroll: true});
+    return;
+  }
+  if (ev.target.closest("[data-ul-off]")){ state.activePlan = null; state.ulDecided = true; state.ui.planView = null; save(); renderAll(); toast(state.cycle ? "Back on Heavy Duty and Powerbuilding blocks." : "Set up your plans to begin."); return; }
+  if (ev.target.closest("[data-ul-on]")){ startUl(state, todayISO()); state.ulDecided = true; state.ui.planView = null; save(); renderAll(); toast("You are following " + PLAN_NAMES.ul + "."); return; }
   const ps = ev.target.closest("[data-plan-section]"); if (ps){ state.ui.planSection = ps.dataset.planSection; save(); renderAll(); const b = $('[data-plan-section="' + ps.dataset.planSection + '"]'); if (b) b.focus({preventScroll: true}); return; }
   const jump = ev.target.closest("[data-cal-jump]");
   if (jump){
@@ -9928,7 +11088,7 @@ $("#button-week-options").addEventListener("click", () => {
   openDialog($("#dialog-week"));
 });
 function exportWeek(){
-  const c = ctx(), other = otherPlan(c.plan), otherSlot = slotOf(state, other);
+  const c = ctx(), other = c.plan === "ul" ? null : otherPlan(c.plan), otherSlot = other ? slotOf(state, other) : null;
   const obj = buildExport(c.slot, c.plan, c.sessions, otherSlot ? {plan: other, slot: slotForExport(otherSlot)} : null, new Date().toISOString());
   storageDownload(obj, exportFilename(c.plan, c.slot.weekStart)).then(result => {
     if (result === "saved") toast("Week exported.");
@@ -9963,7 +11123,9 @@ $("#button-clear-confirm").addEventListener("click", () => {
 });
 function doLoad(text){
   try {
-    const r = readExportFile(text), slot = slotOf(state, r.plan);
+    const r = readExportFile(text);
+    if (r.plan === "ul" && !state.ul) state.ul = freshSlot(mondayOf(todayISO()));
+    const slot = slotOf(state, r.plan);
     if (!slot) throw new Error("Set up your plans first.");
     loadAsLastWeek(slot, r.plan, r.data);
     archiveWeek(r.plan, r.data);
@@ -10008,6 +11170,7 @@ $("#restore-text").addEventListener("input", ev => { if (ev.target.value.trim())
 $("#button-restore-go").addEventListener("click", () => {
   const p = pendingRestore; if (!p) return;
   ensurePbSlot(state, todayISO());
+  if (p.plan === "ul" && !state.ul) state.ul = freshSlot(p.weekStart);
   applyBackup(slotOf(state, p.plan), p);
   if (p.other && $("#restore-other").checked){
     const target = slotOf(state, p.other.plan), src = p.other.slot;
@@ -10051,7 +11214,7 @@ $$('#theme-options input').forEach(i => { i.checked = i.value === (themePrefs.pa
 applyMode(themePrefs.mode || "system");
 applyContrast(themePrefs.contrast === "more");
 applyLayout(state.ui.cols || "2");
-if (state.cycle){
+if (planReady()){
   // Open on today's session each new day
   if (state.ui.lastOpened !== todayISO()){ openToday(); state.ui.lastOpened = todayISO(); }
   state.ui.openEx = null;   // never start with a sheet covering Today

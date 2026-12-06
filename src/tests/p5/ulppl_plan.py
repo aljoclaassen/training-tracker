@@ -1,0 +1,41 @@
+"""Upper, Lower, Push, Pull, Legs (ticket 1): the plan file loads and every day matches the programme PDF of 6 December 2026."""
+from playwright.sync_api import sync_playwright
+URL = "file:///tmp/claude-0/-home-claude/254544d4-b786-5ad2-a8ac-aef5d5b30988/scratchpad/site/new.html"
+fails = []
+def check(n, ok, info=""):
+    print(("PASS " if ok else "FAIL ") + n, "" if ok else info)
+    if not ok: fails.append(n)
+EXPECT = {
+ 1: ["Bench Press, then Close-Grip Back-off", "Weighted Close-Grip Palm-Up Chin-up", "Standing Overhead Press", "Pendlay Row", "Pec Deck or Flat DB Fly"],
+ 2: ["Back Squat", "Hex-Bar Deadlift", "DB Reverse Lunge", "Standing Calf Raise", "Ab-Wheel Rollout"],
+ 3: ["DB Incline Fly", "Incline Barbell Press", "Weighted Dips", "DB Lateral Raise", "Seated DB Shoulder Press", "Overhead Tricep Extension", "Tricep Pushdown"],
+ 4: ["Close-Grip Palms-Up Pulldown", "Barbell Bent-over Row, Underhand", "One-Arm DB Row", "Standing Barbell Curl"],
+ 5: ["Hack Squat or Leg Press", "DB Bulgarian Split Squat", "DB Romanian Deadlift", "Seated Calf Raise", "Suitcase Carry", "DB Shrug", "Hanging Leg Raise"]}
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(URL)
+    ul = pg.evaluate("PROGRAMME.plans.ul")
+    check("plan exists", bool(ul) and ul["id"] == "ul")
+    days = {d["n"]: d for d in ul["days"]}
+    check("five days, Monday to Friday", sorted(days) == [1, 2, 3, 4, 5], sorted(days))
+    check("titles", [days[n]["title"] for n in range(1, 6)] == ["Upper", "Lower", "Push", "Pull", "Legs"])
+    for n, names in EXPECT.items():
+        check("day %d exercises" % n, [i["name"] for i in days[n]["items"]] == names, [i["name"] for i in days[n]["items"]])
+    items = [i for d in ul["days"] for i in d["items"]]
+    ids = [i["id"] for i in items]
+    check("ids unique and prefixed ul-", len(set(ids)) == len(ids) and all(x.startswith("ul-d") for x in ids))
+    check("every exercise has a swap", all(i.get("swap") for i in items), [i["id"] for i in items if not i.get("swap")])
+    check("strength days are top sets or sets with reps left", all(i["style"] == "strength" for n in (1, 2) for i in days[n]["items"] if i["id"] != "ul-d1-pec"))
+    tops = [i["id"] for i in items if i.get("kind") == "top"]
+    check("top sets: bench, chin-up, squat, hex bar", tops == ["ul-d1-bench", "ul-d1-chin", "ul-d2-squat", "ul-d2-hexdl"], tops)
+    check("bench back-off is close grip, 10% lighter", days[1]["items"][0]["backoff"] == {"sets": 1, "reps": "5–6", "pct": 10, "label": "Close-grip back-off"})
+    pairs = [(i["id"], i.get("pair")) for i in days[3]["items"] if i.get("pair")]
+    check("Wednesday pairs A, B, C", [p for _, p in pairs] == ["A1", "A2", "B1", "B2", "C1", "C2"], pairs)
+    check("variations exist for every variants key", all(i["variants"] in ul["variants"] for i in items if i.get("variants")))
+    idx = pg.evaluate("Object.keys(EXERCISES).filter(k => EXERCISES[k].plan === 'ul').length")
+    check("all 28 exercises indexed under plan ul", idx == 28, idx)
+    check("Heavy Duty and Powerbuilding untouched in the index", pg.evaluate("Object.keys(EXERCISES).filter(k => /^ul-/.test(k) && EXERCISES[k].plan !== 'ul').length") == 0)
+    check("no page errors", not errs, errs)
+    b.close()
+print("FAILS", fails)

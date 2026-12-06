@@ -1,6 +1,6 @@
 {
   "appId": "heavy-duty-tracker",
-  "appVersion": "2026-11-11.1",
+  "appVersion": "2026-12-06.1",
   "dataVersion": 2,
   "readableVersions": [
     1,
@@ -48,7 +48,8 @@
   "toastMs": 2600,
   "exportPrefix": {
     "hd": "workout-week",
-    "pb": "powerbuilding-week"
+    "pb": "powerbuilding-week",
+    "ul": "ulppl-week"
   },
   "setEnds": {
     "clean": "Clean, to failure",
@@ -751,6 +752,16 @@
           "d3-facepull"
         ]
       }
+    },
+    "ul": {
+      "left": "3",
+      "keepHdDays": [
+        3,
+        4,
+        5
+      ],
+      "keepFirst": 2,
+      "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises. Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week."
     }
   },
   "hdLayout": 2,
@@ -1039,5 +1050,346 @@
       "from": "Powerbuilding lateral raises",
       "why": "Worked out from your best Powerbuilding set taken close to failure, then 5% off because those are high-rep sets."
     }
-  ]
+  ],
+  "ulFirstGuess": {
+    "rules": [
+      "The first time an exercise of this plan is done, its target comes from the latest logged sets of the same or a related exercise in Heavy Duty or Powerbuilding.",
+      "Estimated max = weight × (1 + (reps done + reps left) ÷ 30). Then: top set = the load for 5 reps with 2 left; sets with reps left = the load for the top of the range with the planned reps left; Heavy Duty sets = the load for the bottom of the range to failure. Rounded down: 2.5 kg, 1 kg under 20 kg, whole plates.",
+      "Factors from the programme of 6 December 2026: Pendlay row × 0.9 of the barbell row; incline press from flat bench × 0.95. A carry starts at the same weight."
+    ],
+    "list": [
+      {
+        "ul": "ul-d1-bench",
+        "mode": "top",
+        "from": [
+          {
+            "plan": "pb",
+            "id": "pb-d2-bench"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d1-chin",
+        "mode": "top",
+        "from": [
+          {
+            "plan": "pb",
+            "id": "pb-d2-chin"
+          }
+        ],
+        "factor": 1,
+        "note": "added weight"
+      },
+      {
+        "ul": "ul-d1-ohp",
+        "mode": "sets",
+        "from": [
+          {
+            "plan": "pb",
+            "id": "pb-d2-ohp"
+          },
+          {
+            "plan": "hd",
+            "id": "d4-0",
+            "variant": "military"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d1-pendlay",
+        "mode": "sets",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d3-1"
+          }
+        ],
+        "factor": 0.9,
+        "note": "Pendlay row taken as 90% of the barbell row: a dead stop every rep"
+      },
+      {
+        "ul": "ul-d1-pec",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d2-pec"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d2-squat",
+        "mode": "top",
+        "from": [
+          {
+            "plan": "pb",
+            "id": "pb-d1-squat"
+          },
+          {
+            "plan": "hd",
+            "id": "d1-1",
+            "variant": "back"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d2-hexdl",
+        "mode": "top",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d3-hexdl"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d2-calf",
+        "mode": "sets",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d1-6"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d3-incfly",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d2-0"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d3-incpress",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d2-2",
+            "variant": "barbell"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d3-dips",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d2-cdips"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d3-lat",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d4-dblat"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d3-dbpress",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d4-1"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d3-ohext",
+        "mode": "hd",
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "db": [
+            {
+              "plan": "hd",
+              "id": "d4-dbext",
+              "variant": "overhead"
+            }
+          ],
+          "ez": [
+            {
+              "plan": "hd",
+              "id": "d4-9",
+              "variant": "ez"
+            }
+          ]
+        }
+      },
+      {
+        "ul": "ul-d3-pushdown",
+        "mode": "hd",
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "bar": [
+            {
+              "plan": "hd",
+              "id": "d4-7",
+              "variant": "cable-both"
+            }
+          ],
+          "rope": [
+            {
+              "plan": "hd",
+              "id": "d4-7",
+              "variant": "cable-rope"
+            }
+          ]
+        }
+      },
+      {
+        "ul": "ul-d4-pulldown",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d2-8",
+            "variant": "pulldown"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d4-row",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d3-1"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d4-onearm",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d3-5",
+            "variant": "bent"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d4-curl",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d2-8",
+            "variant": "barbell"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d5-hack",
+        "mode": "hd",
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "hack": [
+            {
+              "plan": "hd",
+              "id": "d1-2",
+              "variant": "hack"
+            }
+          ],
+          "legpress": [
+            {
+              "plan": "hd",
+              "id": "d5-1"
+            },
+            {
+              "plan": "pb",
+              "id": "pb-d1-legpress"
+            }
+          ]
+        }
+      },
+      {
+        "ul": "ul-d5-bss",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "pb",
+            "id": "pb-d1-bss"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d5-rdl",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d5-4",
+            "variant": "dumbbell"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d5-calf",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d1-7"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d5-carry",
+        "mode": "same",
+        "from": [
+          {
+            "plan": "pb",
+            "id": "pb-d2-suitcase"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d5-shrug",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "pb",
+            "id": "pb-d4-shrug"
+          },
+          {
+            "plan": "hd",
+            "id": "d4-6"
+          }
+        ],
+        "factor": 1
+      }
+    ]
+  }
 }
