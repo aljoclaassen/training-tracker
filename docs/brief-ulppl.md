@@ -40,3 +40,22 @@ Personal app. Logs stay in each person's own browser; nothing leaves the phone. 
 
 ## Decision
 Go   Signed off by: Aljo, 2026-12-06
+
+## Shape (phase 2): tickets
+Build order. Each ticket is one small slice on the `ulppl-plan` branch, ending with evidence.
+
+| # | Ticket | Done when |
+| --- | --- | --- |
+| 0 | Test harness runs from the repo (replace the hard-coded folder path) | The existing tests pass against today's build, run from the repo |
+| 1 | `src/ulppl.json`: all five days, sets, reps, rest, swaps, variations, week type, rest days | The build reads it and a test checks every day's exercise list against the programme PDF |
+| 2 | Monday end to end: strength rows (ramp, top set, reps-left check, back-off) and the pec deck failure set in one session | A browser test logs Monday, reloads, and next week shows the right targets |
+| 3 | Tuesday to Friday: supersets (Wednesday A, B, C), per-leg and per-arm rows, carry in metres, plank in seconds | A browser test logs a full week |
+| 4 | Swaps and variations, app rules (own numbers, no crossover, return advice) | A test swaps, returns, and checks targets on both |
+| 5 | First targets from Heavy Duty and Powerbuilding history | Seeded history gives the PDF's worked examples: squat 125 kg, bench 90 kg, incline 62.5 kg |
+| 6 | Active plan at start-up; no block scheduling; no false prompts for Heavy Duty or Powerbuilding | A test with an existing save shows no missed-week or easy-week prompts and Heavy Duty and Powerbuilding data unchanged |
+| 7 | Easy week for this plan; export and import tagged with the plan; old exports still load | Tests pass for all three |
+| 8 | Release: App Guide section, CHANGELOG, ADR, version bump | Checked on a phone; version recorded |
+
+**If the appetite runs out:** cut ticket 7 first, then ticket 5 (first weights entered by hand instead).
+
+**Riskiest unknown and its plan:** ticket 2 proves a plan can mix strength and failure exercises before anything else is built on it.
