@@ -8,7 +8,7 @@
 
 /* ---------- 2.1 Derived lookups (read-only, built once from the data) ---------- */
 
-// Returns {exerciseId: {plan, day, item}} for every exercise in both plans,
+// Returns {exerciseId: {plan, day, item}} for every exercise in all three plans,
 // plus the synthetic powerbuilding warm-up checklists (pb-dN-warmup).
 function buildExerciseIndex(programme){
   const out = {};
@@ -21,6 +21,10 @@ function buildExerciseIndex(programme){
     out[warmupId(d.n)] = {plan: "pb", day: d.n, item: warmupItem(programme.plans.pb, d)};
     d.items.forEach(item => { out[item.id] = {plan: "pb", day: d.n, item: item}; });
   });
+  // Upper, Lower, Push, Pull, Legs: one flat list of exercises per day; each item says its own style
+  if (programme.plans.ul) programme.plans.ul.days.forEach(d => (d.items || []).forEach(item => {
+    out[item.id] = {plan: "ul", day: d.n, item: item};
+  }));
   return out;
 }
 const EXERCISES = buildExerciseIndex(PROGRAMME);

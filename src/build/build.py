@@ -2,6 +2,7 @@ import json, re
 hd_src = json.load(open('../hd.json'))
 pb = json.load(open('pb.json'))
 config = json.load(open('config.json'))
+ul = json.load(open('../ulppl.json'))
 hd = {
   "id": "hd", "name": "Heavy Duty", "fullName": "Strength and Hypertrophy Plan",
   "summary": "Four training days (Monday, Tuesday, Thursday, Friday); Wednesday and the weekend are rest. Warm up, then one all-out working set per exercise. Optional exercises are marked. Incline fly into incline bench press is the one superset.",
@@ -14,7 +15,7 @@ hd = {
   "days": hd_src["days"],
   "retired": hd_src.get("retired", [])
 }
-programme = {"version": 2, "plans": {"hd": hd, "pb": pb}}
+programme = {"version": 2, "plans": {"hd": hd, "pb": pb, "ul": ul}}
 
 logic = open('logic.js').read()
 display = open('display.js').read()
