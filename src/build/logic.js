@@ -503,7 +503,7 @@ function buildUlSession(dayN, week, variantChoice){
   const items = day.items.map(item => {
     if (item.style !== "hd") return ulStrengthItem(item, dayN);
     const it = hdBuiltItem(plan, item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
-    it.swap = item.swap || ""; it.ul = true;
+    it.swap = item.swap || ""; it.ul = true; it.sameWeight = !!item.sameWeight;
     return it;
   });
   const groups = [];
@@ -519,12 +519,18 @@ function buildUlSession(dayN, week, variantChoice){
 }
 
 // Upper, Lower, Push, Pull, Legs easy week. Takes the day's built items and the day number. Changes them in place.
-// Rules (numbers in CONFIG.easy.ul): on Heavy Duty days (keepHdDays) only the first keepFirst exercises are done;
+// Rules (numbers in CONFIG.easy.ul): on Heavy Duty days (keepHdDays) only the first keepFirst exercises are done,
+// a superset counting as one; untracked ab work (a tick) is left as it is;
 // top sets lose their back-off sets; every working set stops about "left" reps short of failure at last hard
 // week's weight. Heavy Duty-style exercises use the Heavy Duty easy-week target, the others ulEasyTarget.
 function applyUlEasy(items, dayN){
   const E = CONFIG.easy.ul, hdDay = E.keepHdDays.indexOf(dayN) >= 0;
-  items.forEach((it, k) => {
+  // A superset counts as one exercise: count blocks, not items
+  let block = 0, prev = null;
+  items.forEach(it => { const letter = it.pair ? it.pair.charAt(0) : null; if (!(letter && letter === prev)) block++; prev = letter; it._block = block; });
+  items.forEach(it => {
+    const k = it._block - 1; delete it._block;
+    if (it.kind === "check") return;
     if (hdDay && k >= E.keepFirst){ it.skipped = true; it.counted = false; it.optional = true; it.notes = "Not this week."; return; }
     if (it.plan === "hd"){
       it.deload = true;
@@ -548,7 +554,9 @@ function ulEasyTarget(i, a, lastSet, lastSets){
 }
 
 // Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item.
-// Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "top" exercise
+// Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "check" exercise
+//   (abs, not tracked) is one tick with no numbers. A "sets" exercise with "sides" logs each side as its own row.
+//   A "top" exercise
 //   (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage
 //   lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
 function ulStrengthItem(item, dayN){
@@ -568,8 +576,11 @@ function ulStrengthItem(item, dayN){
     for (let i = 0; i < (bo.sets || 0); i++) out.rows.push({label: (bo.label || "Back-off") + (bo.sets > 1 ? " " + (i + 1) : ""), role: "backoff", reps: bo.reps, left: item.left});
     return out;
   }
+  if (item.kind === "check"){ out.kind = "check"; out.checklist = item.checklist; out.rows = item.checklist.map(c => ({label: c, role: "check"})); return out; }
   const reps = out.repMin === out.repMax ? String(out.repMin) : out.repMin + "–" + out.repMax;
-  for (let i = 0; i < (item.setCount || 1); i++) out.rows.push({label: "Set " + (i + 1), role: "set", reps: reps, left: out.leftText});
+  // "sides": one row per side in each set (e.g. left leg, right leg), so each side has its own numbers
+  for (let i = 0; i < (item.setCount || 1); i++) (item.sides || [null]).forEach(side =>
+    out.rows.push({label: (side ? side + ", set " : "Set ") + (i + 1), role: "set", reps: reps, left: out.leftText}));
   return out;
 }
 
@@ -1442,7 +1453,7 @@ function ulFirstGuess(item, i, unit, slots){
   else if (g.mode === "top" || g.mode === "sets"){ const r = rowRange(row.reps); reps = r ? r.max : 5; left = (parseLeft(row.left) || {min: 0}).min; }
   else { const rr = repRange(item); reps = rr ? rr.min : 8; left = 0; }
   const raw = g.mode === "same" ? Number(best.s.kg) : em / (1 + (reps + left) / PROGRAMME.plans.pb.estimatedMax.divisor);
-  const step = loadStep(raw, unit), kg = g.mode === "same" ? raw : unit === "plates" ? Math.max(1, Math.floor(raw)) : Math.max(step, Math.floor(raw / step) * step);
+  const step = loadStep(raw, unit), kg = g.mode === "same" ? raw : unit === "plates" ? Math.max(1, Math.floor(raw + 1e-9)) : Math.max(step, Math.floor(raw / step + 1e-9) * step);
   const base = fmtLoad(Number(best.s.kg), unit) + " × " + best.s.reps + (best.s.left !== "" && best.s.left != null ? " with " + best.s.left + " left" : "");
   return {kg: kg, reps: g.mode === "same" ? null : (g.mode === "hd" ? reps : rowRange(row.reps).min), from: "firstGuess",
     text: "First time: about " + fmtLoad(kg, unit) + (g.mode === "same" ? "" : " × " + row.reps) + ". From your " + PLAN_NAMES_PLAIN[hit.src.plan] + " " + name + " (" + base + ")" + (g.note ? "; " + g.note : "") + "."};
@@ -1877,13 +1888,21 @@ function rowTarget(item, i, a){
   const lastSets = a.last && a.last.sets ? a.last.sets.map(s => sameUnit(withUnit(s, a.last.unit), a.unit)) : null;
   const lastSet = lastSets ? lastSets[i] : null;
   const row = item.rows[i] || {};
+  // Nothing to build on: never done, or (on this plan) last time was another variation, so no sets carry over
+  const noLast = !a.last || (!!item.ul && !(a.last.sets || []).some(isLogged));
   if (item.easy) return easyPbTarget(item, i, a, lastSets);
   if (item.ulEasy) return ulEasyTarget(i, a, lastSet, lastSets);
   if (item.plan === "hd" && item.deload && row.role === "work") return hdDeloadTarget(i, a, lastSet, lastSets);
   if (item.plan === "hd"){
-    const own = nextTargetHd(item, i, lastSet, a.unit, a.streak || 0, a.last && a.last.fromHistory ? a.last.gapWeeks : null);
+    // "sameWeight" (dips): every working set takes the target of the weakest one, so the weight goes up only when
+    // all working sets reach the top of the range.
+    let src = i;
+    if (item.sameWeight && isWorkingRow(item, i) && lastSets){
+      item.rows.forEach((r, k) => { if (isWorkingRow(item, k) && lastSets[k] && isLogged(lastSets[k]) && (!lastSets[src] || !isLogged(lastSets[src]) || Number(lastSets[k].reps) < Number(lastSets[src].reps))) src = k; });
+    }
+    const own = nextTargetHd(item, src, lastSets ? lastSets[src] : null, a.unit, a.streak || 0, a.last && a.last.fromHistory ? a.last.gapWeeks : null);
     // Never done before: a first guess from a Powerbuilding lift, when one is set up for this exercise
-    if (own.kg == null && !a.last && i === firstWorkRow(item)){
+    if (own.kg == null && noLast && (i === firstWorkRow(item) || (item.sameWeight && isWorkingRow(item, i)))){
       const fg = hdFirstGuess(item, a.pbSlot, a.unit);
       if (fg) return {text: "First time: about " + fmtLoad(fg.kg, a.unit) + " × " + fg.reps + "+. From your " + fg.from + " (" + fg.baseText + "). " + fg.why, kg: fg.kg, reps: fg.reps, from: "firstGuess"};
       const ug = a.ulSlots ? ulFirstGuess(item, i, a.unit, a.ulSlots) : null;
@@ -1898,7 +1917,7 @@ function rowTarget(item, i, a){
   }
   if (row.role === "top" && item.kind === "ultop"){
     const t = ulTopTarget(item, lastSet, a.unit);
-    return t.kg == null && !a.last && a.ulSlots ? ulFirstGuess(item, i, a.unit, a.ulSlots) || t : t;
+    return t.kg == null && noLast && a.ulSlots ? ulFirstGuess(item, i, a.unit, a.ulSlots) || t : t;
   }
   if (row.role === "top"){
     const lastDate = a.last ? (a.last.fromHistory ? a.last.histDate : a.lastWeekStart) : null;
@@ -1912,7 +1931,7 @@ function rowTarget(item, i, a){
   }
   if (row.role === "test" || row.role === "check" || row.role === "warm") return {text: "", kg: null};
   const acc = nextAccessory(item, i, lastSets, a.unit);
-  if (acc.kg == null && item.ul && !a.last && a.ulSlots){ const ug = ulFirstGuess(item, i, a.unit, a.ulSlots); if (ug) return ug; }
+  if (acc.kg == null && item.ul && noLast && a.ulSlots){ const ug = ulFirstGuess(item, i, a.unit, a.ulSlots); if (ug) return ug; }
   return acc;
 }
 

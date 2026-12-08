@@ -1,6 +1,6 @@
 {
   "appId": "heavy-duty-tracker",
-  "appVersion": "2026-12-06.1",
+  "appVersion": "2026-12-08.1",
   "dataVersion": 2,
   "readableVersions": [
     1,
@@ -761,7 +761,7 @@
         5
       ],
       "keepFirst": 2,
-      "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises. Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week."
+      "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises (a superset counts as one). Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week."
     }
   },
   "hdLayout": 2,
@@ -1172,14 +1172,18 @@
       {
         "ul": "ul-d3-incpress",
         "mode": "hd",
-        "from": [
-          {
-            "plan": "hd",
-            "id": "d2-2",
-            "variant": "barbell"
-          }
-        ],
-        "factor": 1
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "barbell": [
+            {
+              "plan": "hd",
+              "id": "d2-2",
+              "variant": "barbell"
+            }
+          ],
+          "db": []
+        }
       },
       {
         "ul": "ul-d3-dips",
@@ -1294,6 +1298,17 @@
         "factor": 1
       },
       {
+        "ul": "ul-d4-backext",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d3-8"
+          }
+        ],
+        "factor": 1
+      },
+      {
         "ul": "ul-d4-curl",
         "mode": "hd",
         "from": [
@@ -1304,6 +1319,22 @@
           }
         ],
         "factor": 1
+      },
+      {
+        "ul": "ul-d4-hammer",
+        "mode": "hd",
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "hammer": [
+            {
+              "plan": "hd",
+              "id": "d2-10",
+              "variant": "hammer"
+            }
+          ],
+          "reverse": []
+        }
       },
       {
         "ul": "ul-d5-hack",
