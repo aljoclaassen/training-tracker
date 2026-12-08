@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.clock.install(time=datetime.datetime(2026, 12, 7, 9, 0, 0))
     pg.goto(URL); pg.evaluate("localStorage.clear()"); pg.reload(); pg.click("#button-setup-ul"); pg.wait_for_timeout(200)
     pg.evaluate("() => { state.ui.helpSeen = true; storageSave(state); }")
-    pg.evaluate(LOG, {"ul-d1-bench": [[5, 100, 2], [6, 90, 2]], "ul-d1-ohp": [[5, 60, 2], [5, 60, 2]], "ul-d3-incfly": [[10, 10], [8, 16]], "ul-d3-incpress": [[12, 30], [8, 45], [7, 62.5]], "ul-d3-dips": [[8, 0], [10, 10]]})
+    pg.evaluate(LOG, {"ul-d1-bench": [[5, 100, 2], [6, 90, 2]], "ul-d1-ohp": [[5, 60, 2], [5, 60, 2]], "ul-d3-incfly": [[10, 10], [8, 16]], "ul-d3-incpress": [[12, 30], [8, 45], [7, 62.5]], "ul-d3-dips": [[8, 0], [10, 10], [9, 10]]})
     # Start the new week from the page: archives the week and carries targets
     pg.click("#button-week-options"); pg.click("#button-new-week"); pg.click("#button-new-week-confirm"); pg.wait_for_timeout(300)
     check("new week from the page", pg.evaluate("state.ul.weekStart") == "2026-12-14", pg.evaluate("state.ul.weekStart"))
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     check("easy: top sets only, no back-off", mon["ul-d1-bench"][2] == "top" and mon["ul-d1-chin"][2] == "top", mon)
     check("easy: Monday keeps every exercise", not any(i[1] for i in S[0]["items"]))
     wed = [i[0] for i in S[2]["items"] if not i[1]]
-    check("easy: Wednesday keeps the first two", wed == ["ul-d3-incfly", "ul-d3-incpress"], wed)
+    check("easy: Wednesday keeps the dips and the A superset (a superset counts as one)", wed == ["ul-d3-dips", "ul-d3-incfly", "ul-d3-incpress"], wed)
     t = pg.evaluate("() => { const c = ctx(), it = itemOf(c, 'ul-d1-bench'), a = rowArgs(c, it); return rowTarget(it, 0, a); }")
     check("easy bench: last hard week's weight", t["kg"] == 102.5 and "3 reps left" in t["text"], t)
     t = pg.evaluate("() => { const c = ctx(), it = itemOf(c, 'ul-d3-incpress'), a = rowArgs(c, it); return rowTarget(it, 2, a); }")

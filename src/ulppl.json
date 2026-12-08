@@ -87,6 +87,44 @@
     "id": "legpress",
     "label": "Leg press"
    }
+  ],
+  "INCPRESS": [
+   {
+    "id": "db",
+    "label": "Dumbbells"
+   },
+   {
+    "id": "barbell",
+    "label": "Barbell"
+   }
+  ],
+  "HAMMER": [
+   {
+    "id": "hammer",
+    "label": "DB hammer curl"
+   },
+   {
+    "id": "reverse",
+    "label": "Reverse-grip curl (palms down)"
+   }
+  ],
+  "NORDIC": [
+   {
+    "id": "band",
+    "label": "Level 1: band-assisted"
+   },
+   {
+    "id": "lightband",
+    "label": "Level 2: lighter band"
+   },
+   {
+    "id": "pushback",
+    "label": "Level 3: lower, then push back up"
+   },
+   {
+    "id": "full",
+    "label": "Level 4: full Nordic"
+   }
   ]
  },
  "days": [
@@ -192,7 +230,7 @@
    "title": "Lower",
    "style": "strength",
    "weekType": "normal",
-   "time": "55–60 min",
+   "time": "about 60 min",
    "items": [
     {
      "id": "ul-d2-squat",
@@ -255,6 +293,26 @@
      "swap": "dumbbell walking lunge"
     },
     {
+     "id": "ul-d2-legcurl",
+     "name": "Single-Leg Standing Leg Curl",
+     "style": "strength",
+     "kind": "sets",
+     "log": "lift",
+     "equip": "Machine",
+     "sets": "2 × 6–8 each leg",
+     "setCount": 2,
+     "repMin": 6,
+     "repMax": 8,
+     "left": "2",
+     "sides": [
+      "Left leg",
+      "Right leg"
+     ],
+     "rest": "60–90 s",
+     "notes": "One warm-up set per leg first. Lean into the pad with your hips slightly bent, toes pointed away, lower over 2 to 3 seconds.",
+     "swap": "lying leg curl"
+    },
+    {
      "id": "ul-d2-calf",
      "name": "Standing Calf Raise",
      "style": "strength",
@@ -271,20 +329,19 @@
      "swap": "single-leg dumbbell calf raise"
     },
     {
-     "id": "ul-d2-abwheel",
-     "name": "Ab-Wheel Rollout",
+     "id": "ul-d2-abs",
+     "name": "Abs: your choice, to failure",
      "style": "strength",
-     "kind": "sets",
-     "log": "bw",
-     "equip": "Ab wheel",
-     "sets": "2 × 8–12",
-     "setCount": 2,
-     "repMin": 8,
-     "repMax": 12,
-     "left": "2",
-     "rest": "60 s",
-     "notes": "",
-     "swap": "plank, 2 × 30–45 s"
+     "kind": "check",
+     "log": "check",
+     "equip": "Decline bench, plates, kettlebell",
+     "sets": "Your mix",
+     "rest": "As you like",
+     "notes": "Any mix you like, each to failure: decline crunches (plate on the chest or held up), decline crunch with a Russian twist, kettlebell side bends, plate twists. Not tracked: tick it when done. When a movement no longer reaches failure within about 15–20 reps, hold a heavier plate or kettlebell.",
+     "swap": "",
+     "checklist": [
+      "Done: abs to failure"
+     ]
     }
    ]
   },
@@ -293,7 +350,25 @@
    "title": "Push",
    "style": "hd",
    "weekType": "normal",
+   "time": "55–60 min",
    "items": [
+    {
+     "id": "ul-d3-dips",
+     "name": "Weighted Dips",
+     "style": "hd",
+     "equip": "Dip bars, dip belt",
+     "sets": "1W + 2",
+     "reps": "Bodyweight × 8 → 6–10 @ 100%",
+     "rest": "2–3 min",
+     "notes": "First and on its own: the most added weight while fresh. Same added weight on both working sets; add 2.5 kg when both reach 10. Lean forward. Log added weight, or 0 for bodyweight.",
+     "swap": "bodyweight or machine dip",
+     "rows": [
+      "Warm-up, bodyweight",
+      "Working 1, stop 1 short",
+      "Working 2, to failure"
+     ],
+     "sameWeight": true
+    },
     {
      "id": "ul-d3-incfly",
      "name": "DB Incline Fly",
@@ -308,26 +383,16 @@
     },
     {
      "id": "ul-d3-incpress",
-     "name": "Incline Barbell Press",
+     "name": "Incline Press: Dumbbells or Barbell",
      "style": "hd",
-     "equip": "Barbell",
+     "equip": "Dumbbells or barbell",
      "sets": "2W + 1",
      "reps": "12 @ 50%, 8 @ 70% → 6–8 @ 100%",
      "rest": "2–3 min",
-     "notes": "Pre-exhausted by the fly, so expect less weight than a fresh press.",
+     "notes": "Pre-exhausted by the fly and after the dips, so expect less weight than a fresh press. Dumbbells let each arm work on its own; each version keeps its own numbers.",
      "swap": "Smith incline press",
-     "pair": "A2"
-    },
-    {
-     "id": "ul-d3-dips",
-     "name": "Weighted Dips",
-     "style": "hd",
-     "equip": "Dip bars, dip belt",
-     "sets": "1W + 1",
-     "reps": "8 @ 60% → 6–10 @ 100%",
-     "rest": "2 min",
-     "notes": "Lean forward. Log added weight, or 0 for bodyweight.",
-     "swap": "bodyweight or machine dip"
+     "pair": "A2",
+     "variants": "INCPRESS"
     },
     {
      "id": "ul-d3-lat",
@@ -386,6 +451,7 @@
    "title": "Pull",
    "style": "hd",
    "weekType": "normal",
+   "time": "50–55 min",
    "items": [
     {
      "id": "ul-d4-pulldown",
@@ -418,11 +484,22 @@
      "reps": "8–10 @ 100%",
      "rest": "90 s",
      "notes": "",
-     "swap": "machine one-arm row",
+     "swap": "seated cable row",
      "rows": [
       "Left arm",
       "Right arm"
      ]
+    },
+    {
+     "id": "ul-d4-backext",
+     "name": "Weighted Back Extension",
+     "style": "hd",
+     "equip": "Hyperextension bench, plate",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 10–12 @ 100%",
+     "rest": "90 s",
+     "notes": "Stop 2 reps short of failure: the hex bar was Tuesday and the Romanian deadlift is Friday. Hold a plate to your chest.",
+     "swap": "bodyweight back extension"
     },
     {
      "id": "ul-d4-curl",
@@ -435,6 +512,33 @@
      "notes": "Strict, no swinging.",
      "swap": "dumbbell curl",
      "variants": "CURL"
+    },
+    {
+     "id": "ul-d4-hammer",
+     "name": "DB Hammer Curl",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1",
+     "reps": "8–10 @ 100%",
+     "rest": "60–90 s",
+     "notes": "Thumbs up. Works the muscle under the biceps and the top of the forearm.",
+     "swap": "cable rope hammer curl",
+     "variants": "HAMMER"
+    },
+    {
+     "id": "ul-d4-abs",
+     "name": "Abs: your choice, to failure",
+     "style": "strength",
+     "kind": "check",
+     "log": "check",
+     "equip": "Decline bench, plates, kettlebell",
+     "sets": "Your mix",
+     "rest": "As you like",
+     "notes": "Any mix you like, each to failure: decline crunches (plate on the chest or held up), decline crunch with a Russian twist, kettlebell side bends, plate twists. Not tracked: tick it when done. When a movement no longer reaches failure within about 15–20 reps, hold a heavier plate or kettlebell.",
+     "swap": "",
+     "checklist": [
+      "Done: abs to failure"
+     ]
     }
    ]
   },
@@ -443,6 +547,7 @@
    "title": "Legs",
    "style": "hd",
    "weekType": "normal",
+   "time": "55–60 min",
    "items": [
     {
      "id": "ul-d5-hack",
@@ -517,15 +622,20 @@
      "swap": "hex-bar shrug"
     },
     {
-     "id": "ul-d5-hlr",
-     "name": "Hanging Leg Raise",
+     "id": "ul-d5-nordic",
+     "name": "Nordic Hamstring Curl",
      "style": "hd",
-     "equip": "Pull-up bar",
-     "sets": "1",
-     "reps": "10–15 @ 100%",
-     "rest": "60 s",
-     "notes": "No swinging. Running over an hour: drop this first.",
-     "swap": "knee raise in the dip station"
+     "equip": "Bodyweight, band, foot anchor",
+     "sets": "2 sets",
+     "reps": "3–5 @ 100%",
+     "rest": "90 s",
+     "notes": "Last exercise. Feet anchored, knees on a pad. Lower as slowly as you can and stop each set when you can't control the lowering. Move up a level after 2 × 5 controlled (level 3: when you can lower for 4 to 5 seconds). Log added weight, 0 for bodyweight.",
+     "swap": "lying leg curl",
+     "variants": "NORDIC",
+     "rows": [
+      "Set 1",
+      "Set 2"
+     ]
     }
    ]
   }

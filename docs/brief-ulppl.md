@@ -63,3 +63,15 @@ Build order. Each ticket is one small slice on the `ulppl-plan` branch, ending w
 **Note on ticket 5 (6 December 2026):** the PDF's incline example took 90% for pre-exhaust (70 kg × 6 → 62.5 kg). The Heavy
 Duty incline press was already done after the same DB incline fly superset, so its numbers are pre-exhausted numbers: the
 first target uses them as they are (70 kg). The PDF's own table says × 1.0, which this follows.
+
+## Change 1 (8 December 2026)
+Asked for by the owner after the first two sessions. Small change on the same plan: same Brief, same no-gos.
+
+| Day | Change | Why |
+| --- | --- | --- |
+| Tue | Single-leg standing leg curl, 2 × 6–8 each leg, 2 left. Ab wheel replaced by "Abs: your choice, to failure" (a tick, not tracked) | Knee-bending hamstring work was missing; one-leg work on every leg day; abs twice a week the owner's way |
+| Wed | Weighted dips first, on their own: a bodyweight warm-up and 2 working sets at the same weight. Incline press: dumbbells or barbell | Dips and chin-ups get priority and no superset; dumbbells let each arm work on its own without adding time |
+| Thu | Weighted back extension (stop 2 short), DB hammer curl (or reverse-grip curl), abs tick. Seated cable row as the one-arm row's swap | Lower back, arm and forearm thickness; Pull day was short |
+| Fri | Nordic hamstring curl as the finisher, 2 × 3–5, four levels from band-assisted to full. Hanging leg raise removed | Knee-bending hamstring work from slow lowering, built up safely; makes room in time |
+
+Retired ids: `ul-d2-abwheel`, `ul-d5-hlr` (their old logs stay in history). Easy week: a superset counts as one exercise.
