@@ -1,6 +1,6 @@
 # Training tracker: App Guide
 
-What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 2, 6 December 2026, matching app version 2026-12-06.1.
+What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 3, 8 December 2026, matching app version 2026-12-08.1.
 
 **Status:** live and in daily use at https://aljoclaassen.github.io/training-tracker/. A personal project, shared with friends; not Cango Wildlife or BOA Foundation work.
 
@@ -36,7 +36,7 @@ One phone app runs three training programmes. **Upper, Lower, Push, Pull, Legs**
 | `src/build/config.json` | The repo | Settings, including `appVersion` |
 | `src/build/build.py` | The repo | Assembles everything into the published files (Concepts handbook, entry 23) |
 | `index.html`, `sw.js`, `theme.css` at the top of the repo | The repo, published by GitHub Pages | The app as the phone receives it. Never edited by hand: always rebuilt |
-| `src/tests/` | The repo | 45 automated test scripts, run with `python3 src/tests/run.py` (Concepts handbook, entry 24) |
+| `src/tests/` | The repo | 46 automated test scripts, run with `python3 src/tests/run.py` (Concepts handbook, entry 24) |
 | `docs/brief-ulppl.md`, `docs/decisions/` | The repo | The Brief for the new plan and the decisions behind it (ADR 0002) |
 | `src/HANDOVER.md` | The repo | The detailed technical record of every version, for Claude and developers |
 | Your logs | Your phone's browser storage | Everything you have logged. Not on any server |
@@ -73,9 +73,13 @@ A blend of the two: heavy, explosive strength work early in the week, Heavy Duty
 
 - **Monday Upper and Tuesday Lower (strength):** ramp up (empty bar × 8, 50% × 5, 70% × 3, 85% × 1–2), one **top set** of 3 to 5 reps with **2 left**, then a **back-off set** about 10% lighter. Monday's bench back-off is done close grip. Other strength exercises are 2 sets with reps left. Lower the weight under control and drive it up fast.
 - **Top-set rule:** 5 reps with 2 left, or 4 or more left → add 2.5 kg (upper body) or 5 kg (squat, hex bar); 0 left or fewer than 3 reps → 5% lighter; otherwise the same weight and one more rep.
-- **Wednesday Push, Thursday Pull, Friday Legs (Heavy Duty):** warm-ups, then one set to failure, with the same double progression as Heavy Duty. Wednesday has three pre-exhaust supersets: incline fly into incline press, lateral raise into shoulder press, overhead extension into pushdown. The Romanian deadlift stops 1 rep short.
+- **Wednesday Push, Thursday Pull, Friday Legs (Heavy Duty):** warm-ups, then one set to failure, with the same double progression as Heavy Duty. Wednesday opens with weighted dips on their own: two working sets at the same weight, going up when both reach 10. Then three pre-exhaust supersets: incline fly into incline press (dumbbells or barbell), lateral raise into shoulder press, overhead extension into pushdown. The Romanian deadlift stops 1 rep short; the back extension stops 2 short, because it sits between two hinge days.
+- **Every leg day has a one-leg exercise:** Tuesday's reverse lunge and single-leg standing curl, Friday's Bulgarian split squat.
+- **Hamstrings both ways:** straightening the hip (hex bar, Romanian deadlift, back extension) and bending the knee (standing curl on Tuesday, the Nordic on Friday).
+- **Nordic levels:** 1 band-assisted, 2 lighter band, 3 lower and push back up, 4 full. Each level is a variation with its own numbers. Move up after 2 × 5 controlled.
+- **Abs** on Tuesday and Thursday: your own mix, each to failure, logged with a tick only. When a movement stops reaching failure within about 15–20 reps, hold more weight.
 - **First targets** come from your Heavy Duty and Powerbuilding logs: estimated max, then the load for this exercise's reps (Pendlay row 90% of the barbell row). After the first week the plan's own numbers take over.
-- **Easy week:** top sets only, about 3 reps short of failure, last hard week's weights; Wednesday to Friday only the first two exercises. Choose it in Plans, Blocks; the app suggests one after 6 hard weeks.
+- **Easy week:** top sets only, about 3 reps short of failure, last hard week's weights; Wednesday to Friday only the first two exercises (a superset counts as one). Choose it in Plans, Blocks; the app suggests one after 6 hard weeks.
 - **Coming later, each with its own Brief:** a light, high-volume explosive week; the block redesign; possibly a Wednesday rest day (a change to `ulppl.json` only).
 
 ### How Heavy Duty and Powerbuilding fit together
@@ -152,13 +156,25 @@ Each answer follows the six parts from the SOP.
 
 **What would change the answer:** a future plan whose exercises fit neither style.
 
+### Why aren't abs tracked with numbers?
+
+**Answer:** abs grow from hard sets near failure, and a mix that changes every time gives numbers that point to nothing you would act on, so a tick records that the work was done.
+
+**Picture:** a stamp card at a coffee shop: it counts visits, not what you ordered.
+
+**Term:** *tick exercise:* an exercise logged as done or not done, with no reps or weight, like the Powerbuilding warm-up.
+
+**Why not track it like the rest:** tracking pays off where small weight increases add up (squat, bench, rows). The one risk without numbers is that the work drifts easy; the rule "hold more weight when you no longer reach failure within 15–20 reps" covers it.
+
+**What would change the answer:** a fixed ab exercise you want to load up over months, such as weighted decline crunches; that one could be tracked on its own.
+
 ### Why do versions look like 2026-11-11.1?
 
 **Answer:** each release is named by its date plus a number for that day, which is simple and shows at a glance how recent it is.
 
 **Term:** *version*, Concepts handbook entry 18. The SOP's MAJOR.MINOR.PATCH style suits apps with outside users; for this personal app the date style stays. The version is set in two places that must match: `appVersion` in `src/build/config.json` and `VERSION` in the service worker. If they differ, phones may keep the old copy (Concepts handbook entry 12).
 
-### Why are there 45 test scripts?
+### Why are there 46 test scripts?
 
 **Answer:** each one uses the app in a browser the way you would and checks a feature still works, so a change in one place cannot silently break another.
 
