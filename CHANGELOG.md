@@ -3,6 +3,11 @@
 Newest first. Versions are the release date plus a number for that day (see `docs/guide.md`). Releases before
 2026-12-06.1 are recorded in `src/HANDOVER.md` (written after the fact).
 
+## [2026-12-09.1] - 2026-12-09
+### Changed
+- Friday: hack squat and leg press are now two exercises, both done every Friday. Hack squat first (2 warm-ups and a working set, 8–10), then leg press (one working set, 10–12, no warm-up, feet higher). The old "hack squat or leg press" choice is gone; first targets come from the Heavy Duty hack squat and leg press.
+- Easy week on Friday keeps the hack squat and leg press.
+
 ## [2026-12-08.1] - 2026-12-08
 ### Added
 - Tuesday: single-leg standing leg curl, each leg its own row.

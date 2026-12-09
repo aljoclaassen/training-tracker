@@ -1,6 +1,6 @@
 {
   "appId": "heavy-duty-tracker",
-  "appVersion": "2026-12-08.1",
+  "appVersion": "2026-12-09.1",
   "dataVersion": 2,
   "readableVersions": [
     1,
@@ -1339,27 +1339,29 @@
       {
         "ul": "ul-d5-hack",
         "mode": "hd",
-        "from": [],
-        "factor": 1,
-        "byVariant": {
-          "hack": [
-            {
-              "plan": "hd",
-              "id": "d1-2",
-              "variant": "hack"
-            }
-          ],
-          "legpress": [
-            {
-              "plan": "hd",
-              "id": "d5-1"
-            },
-            {
-              "plan": "pb",
-              "id": "pb-d1-legpress"
-            }
-          ]
-        }
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d1-2",
+            "variant": "hack"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d5-legpress",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d5-1"
+          },
+          {
+            "plan": "pb",
+            "id": "pb-d1-legpress"
+          }
+        ],
+        "factor": 1
       },
       {
         "ul": "ul-d5-bss",
