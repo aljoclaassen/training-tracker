@@ -32,15 +32,15 @@ with sync_playwright() as p:
     check("carry: three sets, strength style", flat["ul-d5-carry"] == "ul-d5-carry:pb:Set 1/Set 2/Set 3", flat["ul-d5-carry"])
     check("lunge: two sets", flat["ul-d2-lunge"] == "ul-d2-lunge:pb:Set 1/Set 2", flat["ul-d2-lunge"])
     check("Wednesday shows three superset blocks on Today", pg.locator(".pair-group").count() == 3, pg.locator(".pair-group").count())
-    units = pg.evaluate("() => { const c = ctx(); return ['ul-d3-pushdown','ul-d5-hack','ul-d2-calf','ul-d5-calf','ul-d5-carry','ul-d4-pulldown'].map(id => unitOf(c.slot.units, itemOf(c, id))); }")
-    check("units: pushdown plates, hack kg, calves plates, carry kg, pulldown plates", units == ["plates", "kg", "plates", "plates", "kg", "plates"], units)
+    units = pg.evaluate("() => { const c = ctx(); return ['ul-d3-pushdown','ul-d5-hack','ul-d2-calf','ul-d5-calf','ul-d5-carry','ul-d4-pulldown','ul-d5-legpress'].map(id => unitOf(c.slot.units, itemOf(c, id))); }")
+    check("units: pushdown plates, hack kg, calves plates, carry kg, pulldown plates", units == ["plates", "kg", "plates", "plates", "kg", "plates", "kg"], units)
     pg.evaluate(LOG, {
       "ul-d2-squat": [[5, 120, 2], [5, 107.5, 3]], "ul-d2-hexdl": [[4, 160, 2], [5, 145, 3]], "ul-d2-lunge": [[8, 20, 2], [8, 20, 2]],
       "ul-d2-calf": [[10, 8, 1], [9, 8, 1]], "ul-d2-legcurl": [[8, 3, 2], [8, 3, 2], [8, 3, 2], [7, 3, 2]], "ul-d2-abs": [[1, 0]],
       "ul-d3-incfly": [[10, 10], [8, 16]], "ul-d3-incpress": [[12, 30], [8, 45], [7, 62.5]], "ul-d3-dips": [[8, 0], [10, 10], [9, 10]],
       "ul-d3-lat": [[10, 6], [10, 10]], "ul-d3-dbpress": [[10, 14], [7, 24]], "ul-d3-ohext": [[10, 12], [9, 20]], "ul-d3-pushdown": [[10, 6]],
       "ul-d4-pulldown": [[12, 5], [10, 7], [8, 10]], "ul-d4-row": [[10, 50], [6, 80]], "ul-d4-onearm": [[10, 32], [9, 32]], "ul-d4-backext": [[10, 10], [12, 20]], "ul-d4-curl": [[10, 25], [5, 40]], "ul-d4-hammer": [[10, 14]], "ul-d4-abs": [[1, 0]],
-      "ul-d5-hack": [[12, 60], [10, 90], [10, 120]], "ul-d5-bss": [[10, 16], [9, 16]], "ul-d5-rdl": [[10, 20], [9, 30]], "ul-d5-calf": [[12, 6], [12, 9]],
+      "ul-d5-hack": [[12, 60], [10, 90], [10, 120]], "ul-d5-legpress": [[12, 140]], "ul-d5-bss": [[10, 16], [9, 16]], "ul-d5-rdl": [[10, 20], [9, 30]], "ul-d5-calf": [[12, 6], [12, 9]],
       "ul-d5-carry": [[30, 26, 2], [30, 26, 2], [30, 26, 3]], "ul-d5-shrug": [[10, 20], [12, 34]], "ul-d5-nordic": [[4, 0], [3, 0]]})
     pg.wait_for_timeout(300)
     check("four days done (Monday not logged)", pg.evaluate("() => { const c = ctx(); return weekDaysDone(c.slot, c.sessions).done; }") == 4)
@@ -59,6 +59,7 @@ with sync_playwright() as p:
     check("pulldown 8 at the top → one plate more", T("ul-d4-pulldown")[2] == 11, T("ul-d4-pulldown"))
     check("curl 5, below range once → stay 40", T("ul-d4-curl")[1] == 40, T("ul-d4-curl"))
     check("hack 10 at the top → 122.5", T("ul-d5-hack")[2] == 122.5, T("ul-d5-hack"))
+    check("leg press 12 at the top, no warm-up → 142.5", T("ul-d5-legpress") == [142.5], T("ul-d5-legpress"))
     check("one-arm row right arm 9 → same 32", T("ul-d4-onearm")[1] == 32, T("ul-d4-onearm"))
     check("carry → same weight", T("ul-d5-carry")[0] == 26, T("ul-d5-carry"))
     check("Nordic bodyweight → no load target", T("ul-d5-nordic") == [None, None], T("ul-d5-nordic"))

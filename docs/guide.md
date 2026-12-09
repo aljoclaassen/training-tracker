@@ -1,6 +1,6 @@
 # Training tracker: App Guide
 
-What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 3, 8 December 2026, matching app version 2026-12-08.1.
+What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 4, 9 December 2026, matching app version 2026-12-09.1.
 
 **Status:** live and in daily use at https://aljoclaassen.github.io/training-tracker/. A personal project, shared with friends; not Cango Wildlife or BOA Foundation work.
 
@@ -74,6 +74,7 @@ A blend of the two: heavy, explosive strength work early in the week, Heavy Duty
 - **Monday Upper and Tuesday Lower (strength):** ramp up (empty bar × 8, 50% × 5, 70% × 3, 85% × 1–2), one **top set** of 3 to 5 reps with **2 left**, then a **back-off set** about 10% lighter. Monday's bench back-off is done close grip. Other strength exercises are 2 sets with reps left. Lower the weight under control and drive it up fast.
 - **Top-set rule:** 5 reps with 2 left, or 4 or more left → add 2.5 kg (upper body) or 5 kg (squat, hex bar); 0 left or fewer than 3 reps → 5% lighter; otherwise the same weight and one more rep.
 - **Wednesday Push, Thursday Pull, Friday Legs (Heavy Duty):** warm-ups, then one set to failure, with the same double progression as Heavy Duty. Wednesday opens with weighted dips on their own: two working sets at the same weight, going up when both reach 10. Then three pre-exhaust supersets: incline fly into incline press (dumbbells or barbell), lateral raise into shoulder press, overhead extension into pushdown. The Romanian deadlift stops 1 rep short; the back extension stops 2 short, because it sits between two hinge days.
+- **Friday's quads:** hack squat first, then leg press with the feet higher, so the two press the legs in different ways.
 - **Every leg day has a one-leg exercise:** Tuesday's reverse lunge and single-leg standing curl, Friday's Bulgarian split squat.
 - **Hamstrings both ways:** straightening the hip (hex bar, Romanian deadlift, back extension) and bending the knee (standing curl on Tuesday, the Nordic on Friday).
 - **Nordic levels:** 1 band-assisted, 2 lighter band, 3 lower and push back up, 4 full. Each level is a variation with its own numbers. Move up after 2 × 5 controlled.

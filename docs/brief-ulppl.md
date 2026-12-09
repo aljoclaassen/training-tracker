@@ -75,3 +75,6 @@ Asked for by the owner after the first two sessions. Small change on the same pl
 | Fri | Nordic hamstring curl as the finisher, 2 × 3–5, four levels from band-assisted to full. Hanging leg raise removed | Knee-bending hamstring work from slow lowering, built up safely; makes room in time |
 
 Retired ids: `ul-d2-abwheel`, `ul-d5-hlr` (their old logs stay in history). Easy week: a superset counts as one exercise.
+
+## Change 2 (9 December 2026)
+Friday does both the hack squat and the leg press (they were one "or" slot). Leg press: one working set of 10–12 with no warm-up, feet higher and wider, so glutes and inner thighs share the work the hack squat gives mostly to the quads. New id `ul-d5-legpress`; `ul-d5-hack` keeps its id and loses its variations.

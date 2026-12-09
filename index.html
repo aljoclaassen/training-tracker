@@ -2114,7 +2114,7 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
    ===================================================================== */
 const CONFIG = {
  "appId": "heavy-duty-tracker",
- "appVersion": "2026-12-08.1",
+ "appVersion": "2026-12-09.1",
  "dataVersion": 2,
  "readableVersions": [
   1,
@@ -3453,27 +3453,29 @@ const CONFIG = {
    {
     "ul": "ul-d5-hack",
     "mode": "hd",
-    "from": [],
-    "factor": 1,
-    "byVariant": {
-     "hack": [
-      {
-       "plan": "hd",
-       "id": "d1-2",
-       "variant": "hack"
-      }
-     ],
-     "legpress": [
-      {
-       "plan": "hd",
-       "id": "d5-1"
-      },
-      {
-       "plan": "pb",
-       "id": "pb-d1-legpress"
-      }
-     ]
-    }
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d1-2",
+      "variant": "hack"
+     }
+    ],
+    "factor": 1
+   },
+   {
+    "ul": "ul-d5-legpress",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d5-1"
+     },
+     {
+      "plan": "pb",
+      "id": "pb-d1-legpress"
+     }
+    ],
+    "factor": 1
    },
    {
     "ul": "ul-d5-bss",
@@ -6112,16 +6114,6 @@ const PROGRAMME = {
       "label": "EZ bar"
      }
     ],
-    "HACKLP": [
-     {
-      "id": "hack",
-      "label": "Hack squat"
-     },
-     {
-      "id": "legpress",
-      "label": "Leg press"
-     }
-    ],
     "INCPRESS": [
      {
       "id": "db",
@@ -6581,19 +6573,29 @@ const PROGRAMME = {
      "title": "Legs",
      "style": "hd",
      "weekType": "normal",
-     "time": "55–60 min",
+     "time": "about 60 min",
      "items": [
       {
        "id": "ul-d5-hack",
-       "name": "Hack Squat or Leg Press",
+       "name": "Hack Squat",
        "style": "hd",
        "equip": "Machine",
        "sets": "2W + 1",
        "reps": "12 @ 50%, 10 @ 70% → 8–10 @ 100%",
        "rest": "3 min",
-       "notes": "Pick hack squat or leg press; each keeps its own numbers.",
-       "swap": "Smith squat",
-       "variants": "HACKLP"
+       "notes": "Feet shoulder-width, low on the platform: the quads do most of the work.",
+       "swap": "Smith squat"
+      },
+      {
+       "id": "ul-d5-legpress",
+       "name": "Leg Press",
+       "style": "hd",
+       "equip": "Machine",
+       "sets": "1",
+       "reps": "10–12 @ 100%",
+       "rest": "2 min",
+       "notes": "No warm-up: the hack squat has warmed your legs. Feet higher and a little wider than on the hack squat, so glutes and inner thighs share the work.",
+       "swap": "Smith squat, feet forward"
       },
       {
        "id": "ul-d5-bss",
