@@ -78,3 +78,15 @@ Retired ids: `ul-d2-abwheel`, `ul-d5-hlr` (their old logs stay in history). Easy
 
 ## Change 2 (9 December 2026)
 Friday does both the hack squat and the leg press (they were one "or" slot). Leg press: one working set of 10–12 with no warm-up, feet higher and wider, so glutes and inner thighs share the work the hack squat gives mostly to the quads. New id `ul-d5-legpress`; `ul-d5-hack` keeps its id and loses its variations.
+
+## Change 3 (10 December 2026)
+From the programme audit of 9 December 2026: side delts had 1 direct set a week, rear delts none, calves 3. The owner named side and rear delts as his weak point. Same Brief, same no-gos. Friday now runs 60–65 min with the standing calf set the owner asked for.
+
+| Day | Change | Why |
+| --- | --- | --- |
+| Mon | DB lateral raise, 2 × 12–15 to failure, same weight, after the pec deck (`ul-d1-lat`) | Side delts trained twice a week, 4 direct sets instead of 1 |
+| Wed | Lateral raise: a warm-up and 2 working sets at the same weight | As above |
+| Thu | Rear-delt fly, reverse pec deck or dumbbells, a warm-up and 2 × 10–15 (`ul-d4-rearfly`) | Rear delts had no direct work |
+| Fri | Standing calf raise, 1 × 8–10, no warm-up, after the seated raise (`ul-d5-scalf`) | Standing raises grow the calves more; 4 calf sets a week instead of 3 |
+
+Not done: box jumps (not possible in the gym). Explosive, hip and shoulder joint work will be a separate programme with its own Brief.

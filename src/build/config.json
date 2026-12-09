@@ -1,6 +1,6 @@
 {
   "appId": "heavy-duty-tracker",
-  "appVersion": "2026-12-09.1",
+  "appVersion": "2026-12-10.1",
   "dataVersion": 2,
   "readableVersions": [
     1,
@@ -761,7 +761,7 @@
         5
       ],
       "keepFirst": 2,
-      "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises (a superset counts as one). Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week."
+      "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises (a superset counts as one). Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week. Take one when your top sets slip or you feel run down; the app reminds you after 6 hard weeks."
     }
   },
   "hdLayout": 2,
@@ -1121,6 +1121,17 @@
         "factor": 1
       },
       {
+        "ul": "ul-d1-lat",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d4-dblat"
+          }
+        ],
+        "factor": 1
+      },
+      {
         "ul": "ul-d2-squat",
         "mode": "top",
         "from": [
@@ -1298,6 +1309,25 @@
         "factor": 1
       },
       {
+        "ul": "ul-d4-rearfly",
+        "mode": "hd",
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "db": [
+            {
+              "plan": "hd",
+              "id": "d3-dbrdfly"
+            },
+            {
+              "plan": "pb",
+              "id": "pb-d4-reardelt"
+            }
+          ],
+          "machine": []
+        }
+      },
+      {
         "ul": "ul-d4-backext",
         "mode": "hd",
         "from": [
@@ -1393,6 +1423,17 @@
           {
             "plan": "hd",
             "id": "d1-7"
+          }
+        ],
+        "factor": 1
+      },
+      {
+        "ul": "ul-d5-scalf",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d1-6"
           }
         ],
         "factor": 1
