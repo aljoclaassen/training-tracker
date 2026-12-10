@@ -1110,15 +1110,39 @@
         "note": "Pendlay row taken as 90% of the barbell row: a dead stop every rep"
       },
       {
+        "ul": "ul-d1-dbpress",
+        "mode": "sets",
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "flat": [
+            {
+              "plan": "hd",
+              "id": "d2-dbpress"
+            }
+          ],
+          "lowinc": []
+        }
+      },
+      {
         "ul": "ul-d1-pec",
         "mode": "hd",
-        "from": [
-          {
-            "plan": "hd",
-            "id": "d2-pec"
-          }
-        ],
-        "factor": 1
+        "factor": 1,
+        "from": [],
+        "byVariant": {
+          "dbfly": [
+            {
+              "plan": "pb",
+              "id": "pb-d4-fly"
+            }
+          ],
+          "pecdeck": [
+            {
+              "plan": "hd",
+              "id": "d2-pec"
+            }
+          ]
+        }
       },
       {
         "ul": "ul-d1-lat",
@@ -1328,6 +1352,17 @@
         }
       },
       {
+        "ul": "ul-d4-lat",
+        "mode": "hd",
+        "from": [
+          {
+            "plan": "hd",
+            "id": "d4-dblat"
+          }
+        ],
+        "factor": 1
+      },
+      {
         "ul": "ul-d4-backext",
         "mode": "hd",
         "from": [
@@ -1465,5 +1500,12 @@
         "factor": 1
       }
     ]
-  }
+  },
+  "ulVariantPins": [
+    {
+      "key": "2026-12-10-pec",
+      "id": "ul-d1-pec",
+      "variant": "pecdeck"
+    }
+  ]
 }

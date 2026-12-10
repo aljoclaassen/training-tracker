@@ -6,11 +6,11 @@ def check(n, ok, info=""):
     print(("PASS " if ok else "FAIL ") + n, "" if ok else info)
     if not ok: fails.append(n)
 EXPECT = {
- 1: ["Bench Press, then Close-Grip Back-off", "Weighted Close-Grip Palm-Up Chin-up", "Standing Overhead Press", "Pendlay Row", "Pec Deck or Flat DB Fly", "DB Lateral Raise"],
+ 1: ["Bench Press, then Close-Grip Back-off", "Weighted Close-Grip Palm-Up Chin-up", "Standing Overhead Press", "Pendlay Row", "DB Chest Press: Flat or Low Incline", "Flat DB Fly or Pec Deck", "DB Lateral Raise"],
  2: ["Back Squat", "Hex-Bar Deadlift", "DB Reverse Lunge", "Single-Leg Standing Leg Curl", "Standing Calf Raise", "Abs: your choice, to failure"],
  3: ["Weighted Dips", "DB Incline Fly", "Incline Press: Dumbbells or Barbell", "DB Lateral Raise", "Seated DB Shoulder Press", "Overhead Tricep Extension", "Tricep Pushdown"],
- 4: ["Close-Grip Palms-Up Pulldown", "Barbell Bent-over Row, Underhand", "One-Arm DB Row", "Rear-Delt Fly: Machine or Dumbbells", "Weighted Back Extension", "Standing Barbell Curl", "DB Hammer Curl", "Abs: your choice, to failure"],
- 5: ["Hack Squat", "Leg Press", "DB Bulgarian Split Squat", "DB Romanian Deadlift", "Seated Calf Raise", "Standing Calf Raise", "Suitcase Carry", "DB Shrug", "Nordic Hamstring Curl"]}
+ 4: ["Close-Grip Palms-Up Pulldown", "Barbell Bent-over Row, Underhand", "One-Arm DB Row", "Rear-Delt Fly: Dumbbells or Machine", "DB Shrug", "Weighted Back Extension", "Standing Barbell Curl", "DB Hammer Curl", "DB Lateral Raise", "Abs: your choice, to failure"],
+ 5: ["Hack Squat", "Leg Press", "DB Bulgarian Split Squat", "DB Romanian Deadlift", "Seated Calf Raise", "Standing Calf Raise", "Suitcase Carry", "Nordic Hamstring Curl"]}
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     check("Wednesday pairs A, B, C", [p for _, p in pairs] == ["A1", "A2", "B1", "B2", "C1", "C2"], pairs)
     check("variations exist for every variants key", all(i["variants"] in ul["variants"] for i in items if i.get("variants")))
     idx = pg.evaluate("Object.keys(EXERCISES).filter(k => EXERCISES[k].plan === 'ul').length")
-    check("all 36 exercises indexed under plan ul", idx == 36, idx)
+    check("all 38 exercises indexed under plan ul", idx == 38, idx)
     check("Heavy Duty and Powerbuilding untouched in the index", pg.evaluate("Object.keys(EXERCISES).filter(k => /^ul-/.test(k) && EXERCISES[k].plan !== 'ul').length") == 0)
     check("no page errors", not errs, errs)
     b.close()

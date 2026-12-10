@@ -30,9 +30,9 @@ with sync_playwright() as p:
     check("Monday items and styles", s["items"] == [
         ["ul-d1-bench", "pb", "ultop", "top/backoff"], ["ul-d1-chin", "pb", "ultop", "top/backoff"],
         ["ul-d1-ohp", "pb", "accessory", "set/set"], ["ul-d1-pendlay", "pb", "accessory", "set/set"],
-        ["ul-d1-pec", "hd", "hd", "work"], ["ul-d1-lat", "hd", "hd", "work/work"]], s["items"])
+        ["ul-d1-dbpress", "pb", "accessory", "set/set"], ["ul-d1-pec", "hd", "hd", "work"], ["ul-d1-lat", "hd", "hd", "work/work"]], s["items"])
     check("setup panel hidden", pg.locator("#setup-panel").is_hidden())
-    for ex in ("ul-d1-bench", "ul-d1-chin", "ul-d1-ohp", "ul-d1-pendlay", "ul-d1-pec", "ul-d1-lat"):
+    for ex in ("ul-d1-bench", "ul-d1-chin", "ul-d1-ohp", "ul-d1-pendlay", "ul-d1-dbpress", "ul-d1-pec", "ul-d1-lat"):
         check("card shown: " + ex, pg.locator("#ex-" + ex).count() == 1)
     # Log Monday through the page
     openex(pg, "ul-d1-bench"); log(pg, "ul-d1-bench", 0, 5, 100, 2)
@@ -42,12 +42,14 @@ with sync_playwright() as p:
     openex(pg, "ul-d1-chin"); log(pg, "ul-d1-chin", 0, 5, 20, 3); log(pg, "ul-d1-chin", 1, 6, 17.5, 2)
     openex(pg, "ul-d1-ohp"); log(pg, "ul-d1-ohp", 0, 5, 60, 2); log(pg, "ul-d1-ohp", 1, 5, 60, 2)
     openex(pg, "ul-d1-pendlay"); log(pg, "ul-d1-pendlay", 0, 5, 80, 1); log(pg, "ul-d1-pendlay", 1, 4, 80, 1)
+    openex(pg, "ul-d1-dbpress"); log(pg, "ul-d1-dbpress", 0, 10, 30, 2); log(pg, "ul-d1-dbpress", 1, 10, 30, 2)
+    check("chest press and fly default to dumbbells", pg.evaluate("() => { const c = ctx(); return [itemOf(c, 'ul-d1-dbpress').variant, itemOf(c, 'ul-d1-pec').variant]; }") == ["flat", "dbfly"])
     openex(pg, "ul-d1-pec"); log(pg, "ul-d1-pec", 0, 10, 6)
     pg.click('#ex-ul-d1-pec [data-act="close"]'); pg.wait_for_timeout(300)
     openex(pg, "ul-d1-lat"); log(pg, "ul-d1-lat", 0, 15, 10); log(pg, "ul-d1-lat", 1, 15, 10)
     pg.click('#ex-ul-d1-lat [data-act="close"]'); pg.wait_for_timeout(600); pg.reload()
     st = pg.evaluate("() => ({ul: Object.keys(state.ul.entries).filter(k => state.ul.entries[k].sets.some(isLogged)).sort(), hd: Object.keys(state.entries).length, pb: state.pb, cycle: state.cycle})")
-    check("all six logged and kept after reload", st["ul"] == sorted(["ul-d1-bench", "ul-d1-chin", "ul-d1-ohp", "ul-d1-pendlay", "ul-d1-pec", "ul-d1-lat"]), st["ul"])
+    check("all seven logged and kept after reload", st["ul"] == sorted(["ul-d1-bench", "ul-d1-chin", "ul-d1-ohp", "ul-d1-pendlay", "ul-d1-dbpress", "ul-d1-pec", "ul-d1-lat"]), st["ul"])
     check("Heavy Duty, Powerbuilding and the block cycle untouched", st["hd"] == 0 and st["pb"] is None and st["cycle"] is None, st)
     check("Monday counted done", pg.evaluate("() => { const c = ctx(); return dayIsDone(c.slot, sessionOf(c, 1)); }"))
     # Next week
@@ -64,7 +66,9 @@ with sync_playwright() as p:
     t = pg.evaluate(TARGET, "ul-d1-pendlay")
     check("Pendlay row: 1 left, under the plan → same weight", t[0]["kg"] == 80 and t[1]["kg"] == 80, t)
     t = pg.evaluate(TARGET, "ul-d1-pec")
-    check("pec deck: top of the range → one plate more", t[0]["kg"] == 7, t)
+    check("DB fly: 10 at 6 kg, top of the range → 7 kg", t[0]["kg"] == 7, t)
+    t = pg.evaluate(TARGET, "ul-d1-dbpress")
+    check("DB chest press: both sets 10 with 2 left → add 2.5 kg, 32.5 on both", [x["kg"] for x in t] == [32.5, 32.5], t)
     t = pg.evaluate(TARGET, "ul-d1-lat")
     check("Monday lateral raise: both sets 15 at 10 kg → 11 kg on both (1 kg steps under 20 kg)", [x["kg"] for x in t] == [11, 11], t)
     check("week label moves on", pg.inner_text("#header-week").startswith("Week 2"), pg.inner_text("#header-week"))

@@ -36,14 +36,14 @@
  "variants": {
   "PECDECK": [
    {
-    "id": "pecdeck",
-    "label": "Pec deck",
-    "unit": "plates"
-   },
-   {
     "id": "dbfly",
     "label": "Flat DB fly",
     "unit": "kg"
+   },
+   {
+    "id": "pecdeck",
+    "label": "Pec deck",
+    "unit": "plates"
    }
   ],
   "OHEXT": [
@@ -118,14 +118,24 @@
   ],
   "REARFLY": [
    {
-    "id": "machine",
-    "label": "Reverse pec deck",
-    "unit": "plates"
-   },
-   {
     "id": "db",
     "label": "DB rear-delt fly",
     "unit": "kg"
+   },
+   {
+    "id": "machine",
+    "label": "Reverse pec deck",
+    "unit": "plates"
+   }
+  ],
+  "DBPRESS": [
+   {
+    "id": "flat",
+    "label": "Flat"
+   },
+   {
+    "id": "lowinc",
+    "label": "Low incline (about 30°)"
    }
   ]
  },
@@ -135,7 +145,7 @@
    "title": "Upper",
    "style": "strength",
    "weekType": "normal",
-   "time": "about 60 min",
+   "time": "about 65 min",
    "items": [
     {
      "id": "ul-d1-bench",
@@ -214,15 +224,32 @@
      "swap": "barbell bent-over row, overhand"
     },
     {
+     "id": "ul-d1-dbpress",
+     "name": "DB Chest Press: Flat or Low Incline",
+     "style": "strength",
+     "kind": "sets",
+     "log": "lift",
+     "equip": "Dumbbells",
+     "sets": "2 × 8–10",
+     "setCount": 2,
+     "repMin": 8,
+     "repMax": 10,
+     "left": "2",
+     "rest": "2 min",
+     "notes": "No warm-up: the bench has warmed your chest. Low incline is about 30°. Each version keeps its own numbers; if you pick low incline here, use the barbell on Wednesday's incline press.",
+     "swap": "machine chest press",
+     "variants": "DBPRESS"
+    },
+    {
      "id": "ul-d1-pec",
-     "name": "Pec Deck or Flat DB Fly",
+     "name": "Flat DB Fly or Pec Deck",
      "style": "hd",
-     "equip": "Machine or dumbbells",
+     "equip": "Dumbbells or machine",
      "sets": "1",
      "reps": "8–10 @ 100%",
      "rest": "None",
-     "notes": "No warm-up: benching has warmed your chest.",
-     "swap": "flat dumbbell fly",
+     "notes": "No warm-up: benching and the DB press have warmed your chest. Dumbbells first; the pec deck is the backup when they are taken. Each keeps its own numbers.",
+     "swap": "pec deck",
      "variants": "PECDECK"
     },
     {
@@ -475,7 +502,7 @@
    "title": "Pull",
    "style": "hd",
    "weekType": "normal",
-   "time": "55–60 min",
+   "time": "about 60–65 min",
    "items": [
     {
      "id": "ul-d4-pulldown",
@@ -516,14 +543,14 @@
     },
     {
      "id": "ul-d4-rearfly",
-     "name": "Rear-Delt Fly: Machine or Dumbbells",
+     "name": "Rear-Delt Fly: Dumbbells or Machine",
      "style": "hd",
-     "equip": "Reverse pec deck or dumbbells",
+     "equip": "Dumbbells or reverse pec deck",
      "sets": "1W + 2",
      "reps": "12 @ 60% → 10–15 @ 100%",
      "rest": "60–90 s",
-     "notes": "Palms facing each other, arms almost straight, lead with the elbows and squeeze at the back. Dumbbells: chest down on an incline bench. Same weight on both working sets; go up when both reach 15. Each version keeps its own numbers.",
-     "swap": "cable rear-delt fly",
+     "notes": "Dumbbells: chest down on an incline bench, palms facing each other, arms almost straight, lead with the elbows and squeeze at the back. The reverse pec deck is the backup. Same weight on both working sets; go up when both reach 15. Each version keeps its own numbers.",
+     "swap": "reverse pec deck",
      "variants": "REARFLY",
      "rows": [
       "Warm-up",
@@ -531,6 +558,17 @@
       "Working 2"
      ],
      "sameWeight": true
+    },
+    {
+     "id": "ul-d5-shrug",
+     "name": "DB Shrug",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1W + 1",
+     "reps": "10 @ 60% → 10–12 @ 100%",
+     "rest": "90 s",
+     "notes": "Straight up, hold 1 second at the top. Straps are fine. Moved from Friday on 10 December 2026; its id keeps its history.",
+     "swap": "hex-bar shrug"
     },
     {
      "id": "ul-d4-backext",
@@ -568,6 +606,17 @@
      "variants": "HAMMER"
     },
     {
+     "id": "ul-d4-lat",
+     "name": "DB Lateral Raise",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1",
+     "reps": "12–15 @ 100%",
+     "rest": "60 s",
+     "notes": "No warm-up: the rear-delt fly has warmed your shoulders. One set to failure; go up when you reach 15.",
+     "swap": "cable lateral raise"
+    },
+    {
      "id": "ul-d4-abs",
      "name": "Abs: your choice, to failure",
      "style": "strength",
@@ -589,7 +638,7 @@
    "title": "Legs",
    "style": "hd",
    "weekType": "normal",
-   "time": "60–65 min",
+   "time": "about 60 min",
    "items": [
     {
      "id": "ul-d5-hack",
@@ -672,17 +721,6 @@
      "rest": "60 s",
      "notes": "Each set is both sides. Start at about a third of bodyweight. Log the weight of one dumbbell.",
      "swap": "hold still, 30 s each side"
-    },
-    {
-     "id": "ul-d5-shrug",
-     "name": "DB Shrug",
-     "style": "hd",
-     "equip": "Dumbbells",
-     "sets": "1W + 1",
-     "reps": "10 @ 60% → 10–12 @ 100%",
-     "rest": "90 s",
-     "notes": "Straight up, hold 1 second at the top. Straps are fine.",
-     "swap": "hex-bar shrug"
     },
     {
      "id": "ul-d5-nordic",

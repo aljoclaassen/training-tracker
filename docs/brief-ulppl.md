@@ -90,3 +90,14 @@ From the programme audit of 9 December 2026: side delts had 1 direct set a week,
 | Fri | Standing calf raise, 1 × 8–10, no warm-up, after the seated raise (`ul-d5-scalf`) | Standing raises grow the calves more; 4 calf sets a week instead of 3 |
 
 Not done: box jumps (not possible in the gym). Explosive, hip and shoulder joint work will be a separate programme with its own Brief.
+
+## Change 4 (10 December 2026)
+Asked for by the owner after Thursday's session (the shortest day) and his chest being a lagging part. Free weights are the default wherever a dumbbell and a machine version both exist. Same Brief, same no-gos.
+
+| Day | Change | Why |
+| --- | --- | --- |
+| Mon | DB chest press, flat or low incline, 2 × 8–10 with 2 left, after the Pendlay row (`ul-d1-dbpress`). Fly defaults to the flat DB fly, pec deck as the backup | Chest is lagging; Monday had only 3 chest sets, all heavy or isolation. Free weights first |
+| Thu | DB shrug moved from Friday (keeps `ul-d5-shrug`). One set of DB lateral raise before abs (`ul-d4-lat`). Rear-delt fly defaults to dumbbells | Thursday was short; Friday ran over an hour; side delts are the priority |
+| Fri | DB shrug removed (moved to Thursday) | Back to about 60 minutes |
+
+Built with it: strength-style exercises can have variations; `ulVariantPins` marks old unmarked logs with the variation they were done on, once per device.

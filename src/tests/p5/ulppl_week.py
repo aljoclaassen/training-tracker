@@ -39,7 +39,7 @@ with sync_playwright() as p:
       "ul-d2-calf": [[10, 8, 1], [9, 8, 1]], "ul-d2-legcurl": [[8, 3, 2], [8, 3, 2], [8, 3, 2], [7, 3, 2]], "ul-d2-abs": [[1, 0]],
       "ul-d3-incfly": [[10, 10], [8, 16]], "ul-d3-incpress": [[12, 30], [8, 45], [7, 62.5]], "ul-d3-dips": [[8, 0], [10, 10], [9, 10]],
       "ul-d3-lat": [[10, 6], [10, 10], [9, 10]], "ul-d3-dbpress": [[10, 14], [7, 24]], "ul-d3-ohext": [[10, 12], [9, 20]], "ul-d3-pushdown": [[10, 6]],
-      "ul-d4-pulldown": [[12, 5], [10, 7], [8, 10]], "ul-d4-row": [[10, 50], [6, 80]], "ul-d4-onearm": [[10, 32], [9, 32]], "ul-d4-rearfly": [[12, 3], [15, 5], [15, 5]], "ul-d4-backext": [[10, 10], [12, 20]], "ul-d4-curl": [[10, 25], [5, 40]], "ul-d4-hammer": [[10, 14]], "ul-d4-abs": [[1, 0]],
+      "ul-d4-pulldown": [[12, 5], [10, 7], [8, 10]], "ul-d4-row": [[10, 50], [6, 80]], "ul-d4-onearm": [[10, 32], [9, 32]], "ul-d4-rearfly": [[12, 3], [15, 5], [15, 5]], "ul-d4-lat": [[15, 8]], "ul-d4-backext": [[10, 10], [12, 20]], "ul-d4-curl": [[10, 25], [5, 40]], "ul-d4-hammer": [[10, 14]], "ul-d4-abs": [[1, 0]],
       "ul-d5-hack": [[12, 60], [10, 90], [10, 120]], "ul-d5-legpress": [[12, 140]], "ul-d5-bss": [[10, 16], [9, 16]], "ul-d5-rdl": [[10, 20], [9, 30]], "ul-d5-calf": [[12, 6], [12, 9]], "ul-d5-scalf": [[10, 10]],
       "ul-d5-carry": [[30, 26, 2], [30, 26, 2], [30, 26, 3]], "ul-d5-shrug": [[10, 20], [12, 34]], "ul-d5-nordic": [[4, 0], [3, 0]]})
     pg.wait_for_timeout(300)
@@ -62,7 +62,8 @@ with sync_playwright() as p:
     check("leg press 12 at the top, no warm-up → 142.5", T("ul-d5-legpress") == [142.5], T("ul-d5-legpress"))
     check("one-arm row right arm 9 → same 32", T("ul-d4-onearm")[1] == 32, T("ul-d4-onearm"))
     check("Wednesday lateral raise: working 2 got 9, so both stay at 10 kg", T("ul-d3-lat")[1:] == [10, 10], T("ul-d3-lat"))
-    check("rear-delt fly (machine, plates): both 15 → one plate more on both", T("ul-d4-rearfly")[1:] == [6, 6], T("ul-d4-rearfly"))
+    check("rear-delt fly (dumbbells): both 15 at 5 kg → 6 kg on both", T("ul-d4-rearfly")[1:] == [6, 6], T("ul-d4-rearfly"))
+    check("Thursday lateral raise: 15 at 8 kg → 9 kg", T("ul-d4-lat") == [9], T("ul-d4-lat"))
     check("Friday standing calf raise: 10 at the top, no warm-up → one plate more", T("ul-d5-scalf") == [11], T("ul-d5-scalf"))
     check("carry → same weight", T("ul-d5-carry")[0] == 26, T("ul-d5-carry"))
     check("Nordic bodyweight → no load target", T("ul-d5-nordic") == [None, None], T("ul-d5-nordic"))
