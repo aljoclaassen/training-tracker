@@ -162,7 +162,7 @@ LOGIC FUNCTIONS (Layer 2): name(inputs) : what it returns and the rule it applie
     buildUlSession(dayN, week, variantChoice) : Upper, Lower, Push, Pull, Legs. Takes a day number, the week (from weekInfo) and {exerciseId: variationId}. Returns the session. Rules: each exercise is built in its own style. "hd" exercises are Heavy Duty items (warm-ups, one set to failure, every Heavy Duty rule); "strength" exercises are built by ulStrengthItem. Consecutive exercises with the same pair letter form one superset block. The same every week.
     applyUlEasy(items, dayN) : Upper, Lower, Push, Pull, Legs easy week. Takes the day's built items and the day number. Changes them in place. Rules (numbers in CONFIG.easy.ul): on Heavy Duty days (keepHdDays) only the first keepFirst exercises are done, a superset counting as one; untracked ab work (a tick) is left as it is; top sets lose their back-off sets; every working set stops about "left" reps short of failure at last hard week's weight. Heavy Duty-style exercises use the Heavy Duty easy-week target, the others ulEasyTarget.
     ulEasyTarget(i, a, lastSet, lastSets) : Upper, Lower, Push, Pull, Legs easy week, strength exercises. Takes a row index, the args, last time's same set and all of last time's sets. Returns {text, kg, reps}: last time's weight, about CONFIG.easy.ul.left fewer reps.
-    ulStrengthItem(item, dayN) : Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item. Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "check" exercise (abs, not tracked) is one tick with no numbers. A "sets" exercise with "sides" logs each side as its own row. A "top" exercise (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
+    ulStrengthItem(item, dayN, v) : Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item, the day number and the chosen variation (or null). Returns the session item. Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "check" exercise (abs, not tracked) is one tick with no numbers. A "sets" exercise with "sides" logs each side as its own row. A "top" exercise (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
     ulTopTarget(item, last, unit) : Upper, Lower, Push, Pull, Legs top set. Takes the item, last time's top set and the unit. Returns {text, kg, reps}. Rules (the programme's top-set check, by reps left on last time's top set): top of the range (5) with the planned reps left or more, or 4+ left → add the exercise's step (2.5 kg upper body, 5 kg squat and hex bar; 1 plate on machines); 0 left or below the range → 5% lighter; otherwise same weight, one more rep. No reps left noted → same weight, note them.
     easyPbItem(it) : Powerbuilding easy week. Takes a session item built with the first block's settings. Changes it in place. Rules (numbers in CONFIG.easy.pb): main lifts become mainSets × mainReps with mainLeft reps left; carries, Nordics and sprints are skipped; bike, stretching and warm-ups stay; every other exercise keeps about accessoryShare of its sets, at least one, with accessoryLeft reps left.
     pbItem(item, dayN, week, f, letter, variantId) : Takes a powerbuilding item and the week. Returns the session item for this week.
@@ -2114,7 +2114,7 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
    ===================================================================== */
 const CONFIG = {
  "appId": "heavy-duty-tracker",
- "appVersion": "2026-12-09.1",
+ "appVersion": "2026-12-10.1",
  "dataVersion": 2,
  "readableVersions": [
   1,
@@ -2875,7 +2875,7 @@ const CONFIG = {
     5
    ],
    "keepFirst": 2,
-   "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises (a superset counts as one). Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week."
+   "note": "Easy week. Same exercises on Monday and Tuesday, top sets only. Wednesday to Friday: the first two exercises (a superset counts as one). Last hard week's weights, and every working set stops about 3 reps short of failure. Nothing to beat this week. Take one when your top sets slip or you feel run down; the app reminds you after 6 hard weeks."
   }
  },
  "hdLayout": 2,
@@ -3224,12 +3224,47 @@ const CONFIG = {
     "note": "Pendlay row taken as 90% of the barbell row: a dead stop every rep"
    },
    {
+    "ul": "ul-d1-dbpress",
+    "mode": "sets",
+    "from": [],
+    "factor": 1,
+    "byVariant": {
+     "flat": [
+      {
+       "plan": "hd",
+       "id": "d2-dbpress"
+      }
+     ],
+     "lowinc": []
+    }
+   },
+   {
     "ul": "ul-d1-pec",
+    "mode": "hd",
+    "factor": 1,
+    "from": [],
+    "byVariant": {
+     "dbfly": [
+      {
+       "plan": "pb",
+       "id": "pb-d4-fly"
+      }
+     ],
+     "pecdeck": [
+      {
+       "plan": "hd",
+       "id": "d2-pec"
+      }
+     ]
+    }
+   },
+   {
+    "ul": "ul-d1-lat",
     "mode": "hd",
     "from": [
      {
       "plan": "hd",
-      "id": "d2-pec"
+      "id": "d4-dblat"
      }
     ],
     "factor": 1
@@ -3412,6 +3447,36 @@ const CONFIG = {
     "factor": 1
    },
    {
+    "ul": "ul-d4-rearfly",
+    "mode": "hd",
+    "from": [],
+    "factor": 1,
+    "byVariant": {
+     "db": [
+      {
+       "plan": "hd",
+       "id": "d3-dbrdfly"
+      },
+      {
+       "plan": "pb",
+       "id": "pb-d4-reardelt"
+      }
+     ],
+     "machine": []
+    }
+   },
+   {
+    "ul": "ul-d4-lat",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d4-dblat"
+     }
+    ],
+    "factor": 1
+   },
+   {
     "ul": "ul-d4-backext",
     "mode": "hd",
     "from": [
@@ -3512,6 +3577,17 @@ const CONFIG = {
     "factor": 1
    },
    {
+    "ul": "ul-d5-scalf",
+    "mode": "hd",
+    "from": [
+     {
+      "plan": "hd",
+      "id": "d1-6"
+     }
+    ],
+    "factor": 1
+   },
+   {
     "ul": "ul-d5-carry",
     "mode": "same",
     "from": [
@@ -3538,7 +3614,14 @@ const CONFIG = {
     "factor": 1
    }
   ]
- }
+ },
+ "ulVariantPins": [
+  {
+   "key": "2026-12-10-pec",
+   "id": "ul-d1-pec",
+   "variant": "pecdeck"
+  }
+ ]
 };
 
 const PROGRAMME = {
@@ -6038,7 +6121,7 @@ const PROGRAMME = {
    "id": "ul",
    "name": "Upper, Lower, Push, Pull, Legs",
    "fullName": "Upper, Lower, Push, Pull, Legs",
-   "summary": "Five sessions a week, Monday to Friday, each under an hour. Monday and Tuesday are heavy strength days: a top set and a back-off set, always with about 2 reps left. Wednesday to Friday are Heavy Duty days: warm-ups, then one working set to failure.",
+   "summary": "Five sessions a week, Monday to Friday, each about an hour. Monday and Tuesday are heavy strength days: a top set and a back-off set, always with about 2 reps left. Wednesday to Friday are Heavy Duty days: warm-ups, then one working set to failure.",
    "legend": [
     "Strength days: \"2 left\" means stop with about 2 clean reps still in you. The back-off set is about 10% lighter than the top set.",
     "Heavy Duty days: \"2W + 1\" means two warm-up sets, then one working set to failure. Percentages are of the working-set weight.",
@@ -6072,14 +6155,14 @@ const PROGRAMME = {
    "variants": {
     "PECDECK": [
      {
-      "id": "pecdeck",
-      "label": "Pec deck",
-      "unit": "plates"
-     },
-     {
       "id": "dbfly",
       "label": "Flat DB fly",
       "unit": "kg"
+     },
+     {
+      "id": "pecdeck",
+      "label": "Pec deck",
+      "unit": "plates"
      }
     ],
     "OHEXT": [
@@ -6151,6 +6234,28 @@ const PROGRAMME = {
       "id": "full",
       "label": "Level 4: full Nordic"
      }
+    ],
+    "REARFLY": [
+     {
+      "id": "db",
+      "label": "DB rear-delt fly",
+      "unit": "kg"
+     },
+     {
+      "id": "machine",
+      "label": "Reverse pec deck",
+      "unit": "plates"
+     }
+    ],
+    "DBPRESS": [
+     {
+      "id": "flat",
+      "label": "Flat"
+     },
+     {
+      "id": "lowinc",
+      "label": "Low incline (about 30°)"
+     }
     ]
    },
    "days": [
@@ -6159,7 +6264,7 @@ const PROGRAMME = {
      "title": "Upper",
      "style": "strength",
      "weekType": "normal",
-     "time": "55–60 min",
+     "time": "about 65 min",
      "items": [
       {
        "id": "ul-d1-bench",
@@ -6238,16 +6343,49 @@ const PROGRAMME = {
        "swap": "barbell bent-over row, overhand"
       },
       {
+       "id": "ul-d1-dbpress",
+       "name": "DB Chest Press: Flat or Low Incline",
+       "style": "strength",
+       "kind": "sets",
+       "log": "lift",
+       "equip": "Dumbbells",
+       "sets": "2 × 8–10",
+       "setCount": 2,
+       "repMin": 8,
+       "repMax": 10,
+       "left": "2",
+       "rest": "2 min",
+       "notes": "No warm-up: the bench has warmed your chest. Low incline is about 30°. Each version keeps its own numbers; if you pick low incline here, use the barbell on Wednesday's incline press.",
+       "swap": "machine chest press",
+       "variants": "DBPRESS"
+      },
+      {
        "id": "ul-d1-pec",
-       "name": "Pec Deck or Flat DB Fly",
+       "name": "Flat DB Fly or Pec Deck",
        "style": "hd",
-       "equip": "Machine or dumbbells",
+       "equip": "Dumbbells or machine",
        "sets": "1",
        "reps": "8–10 @ 100%",
        "rest": "None",
-       "notes": "No warm-up: benching has warmed your chest. The only set to failure today.",
-       "swap": "flat dumbbell fly",
+       "notes": "No warm-up: benching and the DB press have warmed your chest. Dumbbells first; the pec deck is the backup when they are taken. Each keeps its own numbers.",
+       "swap": "pec deck",
        "variants": "PECDECK"
+      },
+      {
+       "id": "ul-d1-lat",
+       "name": "DB Lateral Raise",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "2",
+       "reps": "12–15 @ 100%",
+       "rest": "60 s",
+       "notes": "No warm-up: pressing has warmed your shoulders. Same weight on both sets; go up when both reach 15. Lean a little forward, lead with the elbows, stop at shoulder height, lower slowly.",
+       "swap": "cable lateral raise",
+       "rows": [
+        "Set 1",
+        "Set 2"
+       ],
+       "sameWeight": true
       }
      ]
     },
@@ -6376,7 +6514,7 @@ const PROGRAMME = {
      "title": "Push",
      "style": "hd",
      "weekType": "normal",
-     "time": "55–60 min",
+     "time": "about 60 min",
      "items": [
       {
        "id": "ul-d3-dips",
@@ -6425,12 +6563,18 @@ const PROGRAMME = {
        "name": "DB Lateral Raise",
        "style": "hd",
        "equip": "Dumbbells",
-       "sets": "1W + 1",
+       "sets": "1W + 2",
        "reps": "10 @ 60% → 8–10 @ 100%",
-       "rest": "None",
-       "notes": "Superset into the shoulder press: lateral warm-up into press warm-up, then both working sets.",
+       "rest": "None into the press; 2 min before set 2",
+       "notes": "Lateral warm-up into press warm-up, then lateral working 1 straight into the press. Rest 2 minutes, then lateral working 2 on its own. Same weight on both working sets; go up when both reach 10.",
        "swap": "cable lateral raise",
-       "pair": "B1"
+       "pair": "B1",
+       "rows": [
+        "Warm-up",
+        "Working 1, into the press",
+        "Working 2, after the press"
+       ],
+       "sameWeight": true
       },
       {
        "id": "ul-d3-dbpress",
@@ -6477,7 +6621,7 @@ const PROGRAMME = {
      "title": "Pull",
      "style": "hd",
      "weekType": "normal",
-     "time": "50–55 min",
+     "time": "about 60–65 min",
      "items": [
       {
        "id": "ul-d4-pulldown",
@@ -6517,6 +6661,35 @@ const PROGRAMME = {
        ]
       },
       {
+       "id": "ul-d4-rearfly",
+       "name": "Rear-Delt Fly: Dumbbells or Machine",
+       "style": "hd",
+       "equip": "Dumbbells or reverse pec deck",
+       "sets": "1W + 2",
+       "reps": "12 @ 60% → 10–15 @ 100%",
+       "rest": "60–90 s",
+       "notes": "Dumbbells: chest down on an incline bench, palms facing each other, arms almost straight, lead with the elbows and squeeze at the back. The reverse pec deck is the backup. Same weight on both working sets; go up when both reach 15. Each version keeps its own numbers.",
+       "swap": "reverse pec deck",
+       "variants": "REARFLY",
+       "rows": [
+        "Warm-up",
+        "Working 1",
+        "Working 2"
+       ],
+       "sameWeight": true
+      },
+      {
+       "id": "ul-d5-shrug",
+       "name": "DB Shrug",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1W + 1",
+       "reps": "10 @ 60% → 10–12 @ 100%",
+       "rest": "90 s",
+       "notes": "Straight up, hold 1 second at the top. Straps are fine. Moved from Friday on 10 December 2026; its id keeps its history.",
+       "swap": "hex-bar shrug"
+      },
+      {
        "id": "ul-d4-backext",
        "name": "Weighted Back Extension",
        "style": "hd",
@@ -6550,6 +6723,17 @@ const PROGRAMME = {
        "notes": "Thumbs up. Works the muscle under the biceps and the top of the forearm.",
        "swap": "cable rope hammer curl",
        "variants": "HAMMER"
+      },
+      {
+       "id": "ul-d4-lat",
+       "name": "DB Lateral Raise",
+       "style": "hd",
+       "equip": "Dumbbells",
+       "sets": "1",
+       "reps": "12–15 @ 100%",
+       "rest": "60 s",
+       "notes": "No warm-up: the rear-delt fly has warmed your shoulders. One set to failure; go up when you reach 15.",
+       "swap": "cable lateral raise"
       },
       {
        "id": "ul-d4-abs",
@@ -6631,6 +6815,17 @@ const PROGRAMME = {
        "swap": "calf press on the leg press"
       },
       {
+       "id": "ul-d5-scalf",
+       "name": "Standing Calf Raise",
+       "style": "hd",
+       "equip": "Machine",
+       "sets": "1",
+       "reps": "8–10 @ 100%",
+       "rest": "60 s",
+       "notes": "No warm-up: the seated raise has warmed your calves. Knees straight, full stretch at the bottom, 1-second pause at the top.",
+       "swap": "single-leg dumbbell calf raise"
+      },
+      {
        "id": "ul-d5-carry",
        "name": "Suitcase Carry",
        "style": "strength",
@@ -6645,17 +6840,6 @@ const PROGRAMME = {
        "rest": "60 s",
        "notes": "Each set is both sides. Start at about a third of bodyweight. Log the weight of one dumbbell.",
        "swap": "hold still, 30 s each side"
-      },
-      {
-       "id": "ul-d5-shrug",
-       "name": "DB Shrug",
-       "style": "hd",
-       "equip": "Dumbbells",
-       "sets": "1W + 1",
-       "reps": "10 @ 60% → 10–12 @ 100%",
-       "rest": "90 s",
-       "notes": "Straight up, hold 1 second at the top. Straps are fine.",
-       "swap": "hex-bar shrug"
       },
       {
        "id": "ul-d5-nordic",
@@ -7183,7 +7367,7 @@ function buildUlSession(dayN, week, variantChoice){
   const easy = !!(week && week.easy);
   if (!day || day.rest) return {plan: "ul", n: dayN, title: day ? day.title : "Rest", time: "", timeEstimated: false, intro: "", notes: [], rest: true, groups: [], easy: easy};
   const items = day.items.map(item => {
-    if (item.style !== "hd") return ulStrengthItem(item, dayN);
+    if (item.style !== "hd") return ulStrengthItem(item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
     const it = hdBuiltItem(plan, item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
     it.swap = item.swap || ""; it.ul = true; it.sameWeight = !!item.sameWeight;
     return it;
@@ -7235,17 +7419,19 @@ function ulEasyTarget(i, a, lastSet, lastSets){
   return {text: "Easy week: " + fmtLoad(kg, a.unit) + ", stop with about " + left + " reps left.", kg: kg, reps: Number(last.reps) || null};
 }
 
-// Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item.
+// Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item, the day number and the chosen variation
+// (or null). Returns the session item.
 // Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "check" exercise
 //   (abs, not tracked) is one tick with no numbers. A "sets" exercise with "sides" logs each side as its own row.
 //   A "top" exercise
 //   (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage
 //   lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
-function ulStrengthItem(item, dayN){
+function ulStrengthItem(item, dayN, v){
   const out = {
     id: item.id, plan: "pb", ul: true, day: dayN, name: item.name, pair: item.pair || null, kind: item.kind === "top" ? "ultop" : "accessory", log: item.log,
     equip: item.equip, setsText: item.sets || "", leftText: item.left || "", rest: item.rest || "", notes: item.notes || "",
-    swap: item.swap || "", tag: "", optional: false, counted: true, skipped: false, variants: null, variant: null, unitHint: null,
+    swap: item.swap || "", tag: "", optional: false, counted: true, skipped: false,
+    variants: item.variants ? PROGRAMME.plans.ul.variants[item.variants] : null, variant: v ? v.id : null, unitHint: v && v.unit ? v.unit : null,
     rows: [], repMin: item.repMin != null ? item.repMin : null, repMax: item.repMax != null ? item.repMax : null,
     backoffPct: null, lift: null, checklist: null, rule: item.rule || null, swapNote: "", addKg: item.addKg || null
   };
@@ -8138,7 +8324,7 @@ function ulFirstGuess(item, i, unit, slots){
   const step = loadStep(raw, unit), kg = g.mode === "same" ? raw : unit === "plates" ? Math.max(1, Math.floor(raw + 1e-9)) : Math.max(step, Math.floor(raw / step + 1e-9) * step);
   const base = fmtLoad(Number(best.s.kg), unit) + " × " + best.s.reps + (best.s.left !== "" && best.s.left != null ? " with " + best.s.left + " left" : "");
   return {kg: kg, reps: g.mode === "same" ? null : (g.mode === "hd" ? reps : rowRange(row.reps).min), from: "firstGuess",
-    text: "First time: about " + fmtLoad(kg, unit) + (g.mode === "same" ? "" : " × " + row.reps) + ". From your " + PLAN_NAMES_PLAIN[hit.src.plan] + " " + name + " (" + base + ")" + (g.note ? "; " + g.note : "") + "."};
+    text: "First time: about " + fmtLoad(kg, unit) + (g.mode === "same" ? "" : " × " + (g.mode === "hd" ? reps : row.reps)) + ". From your " + PLAN_NAMES_PLAIN[hit.src.plan] + " " + name + " (" + base + ")" + (g.note ? "; " + g.note : "") + "."};
 }
 const PLAN_NAMES_PLAIN = {hd: "Heavy Duty", pb: "Powerbuilding"};
 
@@ -9049,6 +9235,17 @@ function normaliseState(raw, today){
     st.ul = Object.assign(freshSlot(st.ul.weekStart || mondayOf(today)), st.ul);
     st.ul.ui = Object.assign({dismissedMiss: {}}, st.ul.ui || {});
   } else st.ul = null;
+  // When an exercise's first variation changes, logs saved on the old default carry no variation and would be
+  // read as the new one. Each pin marks them with the variation they were done on, once per device.
+  st.ulPinsDone = Array.isArray(st.ulPinsDone) ? st.ulPinsDone : [];
+  (CONFIG.ulVariantPins || []).forEach(p => {
+    if (st.ulPinsDone.indexOf(p.key) >= 0) return;
+    if (st.ul) [st.ul.entries, st.ul.lastWeek && st.ul.lastWeek.entries].forEach(es => {
+      const e = es && es[p.id];
+      if (e && typeof e === "object" && !e.variant && (e.sets || []).some(isLogged)) e.variant = p.variant;
+    });
+    st.ulPinsDone.push(p.key);
+  });
   const uc = objOr(st.ulCycle, null);
   st.ulCycle = uc && parseISO(uc.start) ? {start: mondayOf(uc.start), first: "ul", only: "ul", lengths: [], easy: uc.easy} : null;
   if (st.ulCycle && !objOr(st.ulCycle.easy, null)) delete st.ulCycle.easy;

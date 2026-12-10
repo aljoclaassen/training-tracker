@@ -501,7 +501,7 @@ function buildUlSession(dayN, week, variantChoice){
   const easy = !!(week && week.easy);
   if (!day || day.rest) return {plan: "ul", n: dayN, title: day ? day.title : "Rest", time: "", timeEstimated: false, intro: "", notes: [], rest: true, groups: [], easy: easy};
   const items = day.items.map(item => {
-    if (item.style !== "hd") return ulStrengthItem(item, dayN);
+    if (item.style !== "hd") return ulStrengthItem(item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
     const it = hdBuiltItem(plan, item, dayN, variantFor("ul", item, (variantChoice || {})[item.id]));
     it.swap = item.swap || ""; it.ul = true; it.sameWeight = !!item.sameWeight;
     return it;
@@ -553,17 +553,19 @@ function ulEasyTarget(i, a, lastSet, lastSets){
   return {text: "Easy week: " + fmtLoad(kg, a.unit) + ", stop with about " + left + " reps left.", kg: kg, reps: Number(last.reps) || null};
 }
 
-// Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item and the day number. Returns the session item.
+// Upper, Lower, Push, Pull, Legs strength exercise. Takes the plan item, the day number and the chosen variation
+// (or null). Returns the session item.
 // Rules: the built item's plan is "pb", so reps-left logging and the accessory rules apply. A "check" exercise
 //   (abs, not tracked) is one tick with no numbers. A "sets" exercise with "sides" logs each side as its own row.
 //   A "top" exercise
 //   (kind "ultop") is one top set with the planned reps left, then its back-off sets, which are a percentage
 //   lighter than the top set; its target comes from ulTopTarget. A "sets" exercise is a Powerbuilding accessory.
-function ulStrengthItem(item, dayN){
+function ulStrengthItem(item, dayN, v){
   const out = {
     id: item.id, plan: "pb", ul: true, day: dayN, name: item.name, pair: item.pair || null, kind: item.kind === "top" ? "ultop" : "accessory", log: item.log,
     equip: item.equip, setsText: item.sets || "", leftText: item.left || "", rest: item.rest || "", notes: item.notes || "",
-    swap: item.swap || "", tag: "", optional: false, counted: true, skipped: false, variants: null, variant: null, unitHint: null,
+    swap: item.swap || "", tag: "", optional: false, counted: true, skipped: false,
+    variants: item.variants ? PROGRAMME.plans.ul.variants[item.variants] : null, variant: v ? v.id : null, unitHint: v && v.unit ? v.unit : null,
     rows: [], repMin: item.repMin != null ? item.repMin : null, repMax: item.repMax != null ? item.repMax : null,
     backoffPct: null, lift: null, checklist: null, rule: item.rule || null, swapNote: "", addKg: item.addKg || null
   };
@@ -1456,7 +1458,7 @@ function ulFirstGuess(item, i, unit, slots){
   const step = loadStep(raw, unit), kg = g.mode === "same" ? raw : unit === "plates" ? Math.max(1, Math.floor(raw + 1e-9)) : Math.max(step, Math.floor(raw / step + 1e-9) * step);
   const base = fmtLoad(Number(best.s.kg), unit) + " × " + best.s.reps + (best.s.left !== "" && best.s.left != null ? " with " + best.s.left + " left" : "");
   return {kg: kg, reps: g.mode === "same" ? null : (g.mode === "hd" ? reps : rowRange(row.reps).min), from: "firstGuess",
-    text: "First time: about " + fmtLoad(kg, unit) + (g.mode === "same" ? "" : " × " + row.reps) + ". From your " + PLAN_NAMES_PLAIN[hit.src.plan] + " " + name + " (" + base + ")" + (g.note ? "; " + g.note : "") + "."};
+    text: "First time: about " + fmtLoad(kg, unit) + (g.mode === "same" ? "" : " × " + (g.mode === "hd" ? reps : row.reps)) + ". From your " + PLAN_NAMES_PLAIN[hit.src.plan] + " " + name + " (" + base + ")" + (g.note ? "; " + g.note : "") + "."};
 }
 const PLAN_NAMES_PLAIN = {hd: "Heavy Duty", pb: "Powerbuilding"};
 
@@ -2367,6 +2369,17 @@ function normaliseState(raw, today){
     st.ul = Object.assign(freshSlot(st.ul.weekStart || mondayOf(today)), st.ul);
     st.ul.ui = Object.assign({dismissedMiss: {}}, st.ul.ui || {});
   } else st.ul = null;
+  // When an exercise's first variation changes, logs saved on the old default carry no variation and would be
+  // read as the new one. Each pin marks them with the variation they were done on, once per device.
+  st.ulPinsDone = Array.isArray(st.ulPinsDone) ? st.ulPinsDone : [];
+  (CONFIG.ulVariantPins || []).forEach(p => {
+    if (st.ulPinsDone.indexOf(p.key) >= 0) return;
+    if (st.ul) [st.ul.entries, st.ul.lastWeek && st.ul.lastWeek.entries].forEach(es => {
+      const e = es && es[p.id];
+      if (e && typeof e === "object" && !e.variant && (e.sets || []).some(isLogged)) e.variant = p.variant;
+    });
+    st.ulPinsDone.push(p.key);
+  });
   const uc = objOr(st.ulCycle, null);
   st.ulCycle = uc && parseISO(uc.start) ? {start: mondayOf(uc.start), first: "ul", only: "ul", lengths: [], easy: uc.easy} : null;
   if (st.ulCycle && !objOr(st.ulCycle.easy, null)) delete st.ulCycle.easy;

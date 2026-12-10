@@ -3,6 +3,23 @@
 Newest first. Versions are the release date plus a number for that day (see `docs/guide.md`). Releases before
 2026-12-06.1 are recorded in `src/HANDOVER.md` (written after the fact).
 
+## [2026-12-10.1] - 2026-12-10
+### Added
+- Monday: DB lateral raise at the end, 2 sets of 12–15 to failure at the same weight, no warm-up.
+- Thursday: rear-delt fly after the one-arm row, reverse pec deck or dumbbells (each keeps its own numbers), a warm-up and 2 working sets of 10–15.
+- Friday: standing calf raise after the seated calf raise, one set of 8–10 to failure, no warm-up.
+- First targets for the three new exercises from the Heavy Duty lateral raise, rear-delt fly and standing calf raise.
+- Monday: DB chest press after the Pendlay row, flat or low incline, 2 × 8–10 with 2 left. Strength exercises can now have variations.
+- Thursday: one set of DB lateral raise before abs.
+- Old pec deck logs saved without a variation are marked as the pec deck once, so they are never read as a DB fly.
+### Changed
+- Wednesday: the lateral raise has 2 working sets at the same weight; the first goes straight into the shoulder press, the second follows the press.
+- Monday's fly defaults to the flat DB fly; the pec deck is the backup. The rear-delt fly defaults to dumbbells; the reverse pec deck is the backup.
+- DB shrug moved from Friday to Thursday (same id and history).
+- First-guess text for Heavy Duty-style exercises with named rows no longer shows "× undefined".
+- Easy week note: take one when top sets slip or you feel run down; 6 weeks is a reminder.
+- Session times: Monday about 65 min, Tuesday, Wednesday and Friday about 60 min, Thursday 60–65 min.
+
 ## [2026-12-09.1] - 2026-12-09
 ### Changed
 - Friday: hack squat and leg press are now two exercises, both done every Friday. Hack squat first (2 warm-ups and a working set, 8–10), then leg press (one working set, 10–12, no warm-up, feet higher). The old "hack squat or leg press" choice is gone; first targets come from the Heavy Duty hack squat and leg press.
