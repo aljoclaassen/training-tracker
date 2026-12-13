@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.evaluate("localStorage.clear()"); pg.reload()
     pg.evaluate("() => { startUl(state, todayISO()); state.ui.helpSeen = true; storageSave(state); }"); pg.reload()
     # The plan's swap is offered on a Heavy Duty-style and on a strength exercise
-    for ex, name in (("ul-d1-bench", "Dumbbell bench press"), ("ul-d1-pec", "Flat dumbbell fly")):
+    for ex, name in (("ul-d1-bench", "Dumbbell bench press"), ("ul-d1-pec", "Pec deck")):
         pg.click("#ex-%s .exercise__summary" % ex); pg.wait_for_timeout(150)
         pg.click('#ex-%s [data-act="toggle-swap"]' % ex); pg.wait_for_timeout(200)
         chip = pg.locator('#ex-%s [data-act="use-swap"]' % ex)
