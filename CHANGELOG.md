@@ -16,6 +16,7 @@ Newest first. Versions are the release date plus a number for that day (see `doc
 - Wednesday: the lateral raise has 2 working sets at the same weight; the first goes straight into the shoulder press, the second follows the press.
 - Monday's fly defaults to the flat DB fly; the pec deck is the backup. The rear-delt fly defaults to dumbbells; the reverse pec deck is the backup.
 - DB shrug moved from Friday to Thursday (same id and history).
+- History now has an Upper Lower button (it only had Heavy Duty and Powerbuilding, so Upper Lower weeks were saved but hidden). It is the default while Upper Lower is your plan.
 - First-guess text for Heavy Duty-style exercises with named rows no longer shows "× undefined".
 - Easy week note: take one when top sets slip or you feel run down; 6 weeks is a reminder.
 - Session times: Monday about 65 min, Tuesday, Wednesday and Friday about 60 min, Thursday 60–65 min.

@@ -12,7 +12,7 @@ One phone app runs three training programmes. **Upper, Lower, Push, Pull, Legs**
 | --- | --- |
 | Today | This day's session, set by set, with targets, rest timer and the "Next set" button |
 | Plans | **Plan:** the programme, day by day, plus its guide. **Blocks:** on Upper, Lower, Push, Pull, Legs: easy weeks and the way back to blocks. On Heavy Duty and Powerbuilding: the calendar of blocks, easy weeks, past blocks, and the way to Upper, Lower, Push, Pull, Legs |
-| History | **Progress:** estimated max, heaviest set and reps, each on its own chart. **Week log:** every logged week |
+| History | Pick the plan at the top: Heavy Duty, Powerbuilding or Upper Lower (the plan you are on is chosen for you). **Progress:** estimated max, heaviest set and reps, each on its own chart. **Week log:** every logged week |
 | Settings | Theme (5 colour sets), light, dark or match phone, extra contrast, plan schedule |
 | Week options | Export this week, Load last week, Start new week, Restore from backup |
 

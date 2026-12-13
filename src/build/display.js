@@ -1255,7 +1255,10 @@ function histWeeks(c, plan){
   return historyWeeks(slot, plan, sessionsFor(plan, slot, c.cycle), archiveLoad(), new Date().toISOString());
 }
 // Takes a plan id. Returns its short, colour-coded badge. The letters carry the meaning; colour only helps.
-const PLAN_CODES = {hd: "HD", pb: "PB"};
+const PLAN_CODES = {hd: "HD", pb: "PB", ul: "UL"};
+// Short names for the History plan buttons, so three fit on a 320 px screen.
+// "Power\u00ADbuilding" holds a soft hyphen: the word may break as "Power-" "building" when space is short.
+const HIST_PLAN_LABELS = {hd: "Heavy Duty", pb: "Power\u00ADbuilding", ul: "Upper Lower"};
 function planBadge(plan){ return '<span class="plan-badge plan-badge--' + plan + '" title="' + esc(PLAN_NAMES[plan]) + '">' + PLAN_CODES[plan] + "</span>"; }
 // Takes a Monday and a plan id. Returns {tag, short, run, code, sub}: "Week 3 of 4", "Week 3", which run of
 // the plan the block is, "HD run 2", and the powerbuilding programme stage. Day 1 of one week is then
@@ -1269,12 +1272,12 @@ function histWeekTag(weekStart, plan){
   return {tag: "Week " + w.blockWeek + " of " + w.blockWeeks, short: "Week " + w.blockWeek, run: run, code: PLAN_CODES[plan] + " run " + run, sub: plan === "pb" ? calWeekLabel(w) : ""};
 }
 function renderHistory(c){
-  const plan = state.ui.histPlan === "hd" || state.ui.histPlan === "pb" ? state.ui.histPlan : c.plan;
+  const plan = ["hd", "pb", "ul"].indexOf(state.ui.histPlan) >= 0 ? state.ui.histPlan : c.plan;
   const view = state.ui.histView === "log" ? "log" : "progress";
   const slot = slotOf(state, plan), weeks = histWeeks(c, plan);
-  const seg = p => '<button type="button" class="button" data-hist-plan="' + p + '" aria-pressed="' + (p === plan) + '">' + esc(PLAN_NAMES[p]) + "</button>";
+  const seg = p => '<button type="button" class="button" data-hist-plan="' + p + '" aria-pressed="' + (p === plan) + '" aria-label="' + esc(PLAN_NAMES[p]) + '">' + esc(HIST_PLAN_LABELS[p]) + "</button>";
   const vseg = (v, t) => '<button type="button" class="button" data-hist-view="' + v + '" aria-pressed="' + (v === view) + '">' + t + "</button>";
-  let html = '<div class="hist-controls"><div class="segmented" role="group" aria-label="Plan">' + seg("hd") + seg("pb") + "</div>" +
+  let html = '<div class="hist-controls"><div class="segmented" role="group" aria-label="Plan">' + seg("hd") + seg("pb") + seg("ul") + "</div>" +
     '<div class="segmented" role="group" aria-label="Show">' + vseg("progress", "Progress") + vseg("log", "Week log") + "</div></div>";
   if (!weeks.length){
     $("#hist-body").innerHTML = html + '<div class="empty-state"><p><strong>Nothing logged on ' + esc(PLAN_NAMES[plan]) + " yet.</strong></p><p class=\"small muted\">Every week you log shows here. The app keeps the last " + CONFIG.archiveWeeks + " weeks of each plan on this phone.</p></div>";
