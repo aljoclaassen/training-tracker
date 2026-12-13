@@ -96,7 +96,7 @@ Asked for by the owner after Thursday's session (the shortest day) and his chest
 
 | Day | Change | Why |
 | --- | --- | --- |
-| Mon | DB chest press, flat or low incline, 2 × 8–10 with 2 left, after the Pendlay row (`ul-d1-dbpress`). Fly defaults to the flat DB fly, pec deck as the backup | Chest is lagging; Monday had only 3 chest sets, all heavy or isolation. Free weights first |
+| Mon | DB chest press, flat or low incline, 2 × 8–10 with 2 left, after the overhead press and before the Pendlay row (`ul-d1-dbpress`). Fly defaults to the flat DB fly, pec deck as the backup | Chest is lagging; Monday had only 3 chest sets, all heavy or isolation. Free weights first |
 | Thu | DB shrug moved from Friday (keeps `ul-d5-shrug`). One set of DB lateral raise before abs (`ul-d4-lat`). Rear-delt fly defaults to dumbbells | Thursday was short; Friday ran over an hour; side delts are the priority |
 | Fri | DB shrug removed (moved to Thursday) | Back to about 60 minutes |
 

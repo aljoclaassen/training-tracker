@@ -29,8 +29,8 @@ with sync_playwright() as p:
     check("context plan is ul", s["plan"] == "ul", s["plan"])
     check("Monday items and styles", s["items"] == [
         ["ul-d1-bench", "pb", "ultop", "top/backoff"], ["ul-d1-chin", "pb", "ultop", "top/backoff"],
-        ["ul-d1-ohp", "pb", "accessory", "set/set"], ["ul-d1-pendlay", "pb", "accessory", "set/set"],
-        ["ul-d1-dbpress", "pb", "accessory", "set/set"], ["ul-d1-pec", "hd", "hd", "work"], ["ul-d1-lat", "hd", "hd", "work/work"]], s["items"])
+        ["ul-d1-ohp", "pb", "accessory", "set/set"], ["ul-d1-dbpress", "pb", "accessory", "set/set"],
+        ["ul-d1-pendlay", "pb", "accessory", "set/set"], ["ul-d1-pec", "hd", "hd", "work"], ["ul-d1-lat", "hd", "hd", "work/work"]], s["items"])
     check("setup panel hidden", pg.locator("#setup-panel").is_hidden())
     for ex in ("ul-d1-bench", "ul-d1-chin", "ul-d1-ohp", "ul-d1-pendlay", "ul-d1-dbpress", "ul-d1-pec", "ul-d1-lat"):
         check("card shown: " + ex, pg.locator("#ex-" + ex).count() == 1)
@@ -41,8 +41,8 @@ with sync_playwright() as p:
     log(pg, "ul-d1-bench", 1, 6, 90, 2)
     openex(pg, "ul-d1-chin"); log(pg, "ul-d1-chin", 0, 5, 20, 3); log(pg, "ul-d1-chin", 1, 6, 17.5, 2)
     openex(pg, "ul-d1-ohp"); log(pg, "ul-d1-ohp", 0, 5, 60, 2); log(pg, "ul-d1-ohp", 1, 5, 60, 2)
-    openex(pg, "ul-d1-pendlay"); log(pg, "ul-d1-pendlay", 0, 5, 80, 1); log(pg, "ul-d1-pendlay", 1, 4, 80, 1)
     openex(pg, "ul-d1-dbpress"); log(pg, "ul-d1-dbpress", 0, 10, 30, 2); log(pg, "ul-d1-dbpress", 1, 10, 30, 2)
+    openex(pg, "ul-d1-pendlay"); log(pg, "ul-d1-pendlay", 0, 5, 80, 1); log(pg, "ul-d1-pendlay", 1, 4, 80, 1)
     check("chest press and fly default to dumbbells", pg.evaluate("() => { const c = ctx(); return [itemOf(c, 'ul-d1-dbpress').variant, itemOf(c, 'ul-d1-pec').variant]; }") == ["flat", "dbfly"])
     openex(pg, "ul-d1-pec"); log(pg, "ul-d1-pec", 0, 10, 6)
     pg.click('#ex-ul-d1-pec [data-act="close"]'); pg.wait_for_timeout(300)

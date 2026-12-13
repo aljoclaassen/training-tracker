@@ -6,7 +6,7 @@ def check(n, ok, info=""):
     print(("PASS " if ok else "FAIL ") + n, "" if ok else info)
     if not ok: fails.append(n)
 EXPECT = {
- 1: ["Bench Press, then Close-Grip Back-off", "Weighted Close-Grip Palm-Up Chin-up", "Standing Overhead Press", "Pendlay Row", "DB Chest Press: Flat or Low Incline", "Flat DB Fly or Pec Deck", "DB Lateral Raise"],
+ 1: ["Bench Press, then Close-Grip Back-off", "Weighted Close-Grip Palm-Up Chin-up", "Standing Overhead Press", "DB Chest Press: Flat or Low Incline", "Pendlay Row", "Flat DB Fly or Pec Deck", "DB Lateral Raise"],
  2: ["Back Squat", "Hex-Bar Deadlift", "DB Reverse Lunge", "Single-Leg Standing Leg Curl", "Standing Calf Raise", "Abs: your choice, to failure"],
  3: ["Weighted Dips", "DB Incline Fly", "Incline Press: Dumbbells or Barbell", "DB Lateral Raise", "Seated DB Shoulder Press", "Overhead Tricep Extension", "Tricep Pushdown"],
  4: ["Close-Grip Palms-Up Pulldown", "Barbell Bent-over Row, Underhand", "One-Arm DB Row", "Rear-Delt Fly: Dumbbells or Machine", "DB Shrug", "Weighted Back Extension", "Standing Barbell Curl", "DB Hammer Curl", "DB Lateral Raise", "Abs: your choice, to failure"],

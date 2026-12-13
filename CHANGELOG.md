@@ -9,7 +9,7 @@ Newest first. Versions are the release date plus a number for that day (see `doc
 - Thursday: rear-delt fly after the one-arm row, reverse pec deck or dumbbells (each keeps its own numbers), a warm-up and 2 working sets of 10–15.
 - Friday: standing calf raise after the seated calf raise, one set of 8–10 to failure, no warm-up.
 - First targets for the three new exercises from the Heavy Duty lateral raise, rear-delt fly and standing calf raise.
-- Monday: DB chest press after the Pendlay row, flat or low incline, 2 × 8–10 with 2 left. Strength exercises can now have variations.
+- Monday: DB chest press after the overhead press, before the Pendlay row, flat or low incline, 2 × 8–10 with 2 left. Strength exercises can now have variations.
 - Thursday: one set of DB lateral raise before abs.
 - Old pec deck logs saved without a variation are marked as the pec deck once, so they are never read as a DB fly.
 ### Changed
