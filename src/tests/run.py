@@ -36,6 +36,10 @@ def build():
     os.makedirs(os.path.join(WORK, "site"))
     os.makedirs(os.path.join(WORK, "shots"))
     shutil.copy(os.path.join(SRC, "training-tracker.html"), os.path.join(WORK, "site", "new.html"))
+    # The offline-helper test serves the app over http, so it needs the helper, manifest and icons too
+    shutil.copy(os.path.join(SRC, "site-pages", "sw.js"), os.path.join(WORK, "site", "sw.js"))
+    for f in ("manifest.webmanifest", "icon-192.png", "icon-512.png"):
+        shutil.copy(os.path.join(os.path.dirname(SRC), f), os.path.join(WORK, "site", f))
     shutil.copy(os.path.join(HERE, "sheetfix.py"), WORK)
 
 

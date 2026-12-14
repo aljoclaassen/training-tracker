@@ -3,6 +3,16 @@
 Newest first. Versions are the release date plus a number for that day (see `docs/guide.md`). Releases before
 2026-12-06.1 are recorded in `src/HANDOVER.md` (written after the fact).
 
+## [2026-12-14.1] - 2026-12-14
+### Fixed
+- After an update, the app could open to a white screen whenever the phone had signal (it opened instantly in airplane mode), and kept offering "Update" when nothing new had been published. The offline helper now always opens the app from the saved copy, falls back to any older saved copy, saves the copy again if the phone clears it, and only replaces the old copy once the new one is complete. See `docs/debug-log.md`.
+- The note after switching versions no longer says "no targets yet" when a first target is shown.
+### Changed
+- Updates install themselves; there is no Update button to tap. The page is never reloaded under you: a bar says the app has updated and offers Reopen now.
+- Tuesday: the squat can be a back squat or a Zercher squat, each with its own numbers. Back squat is the default; earlier squat logs stay back squat. The first Zercher target comes from Heavy Duty's Zercher squat.
+### Added
+- Settings, About this app: the version on screen and the version of the saved offline copy.
+
 ## [2026-12-10.1] - 2026-12-10
 ### Added
 - Monday: DB lateral raise at the end, 2 sets of 12–15 to failure at the same weight, no warm-up.

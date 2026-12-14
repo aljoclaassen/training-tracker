@@ -1,6 +1,6 @@
 # Training tracker: App Guide
 
-What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 5, 10 December 2026, matching app version 2026-12-10.1.
+What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 6, 14 December 2026, matching app version 2026-12-14.1.
 
 **Status:** live and in daily use at https://aljoclaassen.github.io/training-tracker/. A personal project, shared with friends; not Cango Wildlife or BOA Foundation work.
 
@@ -13,8 +13,15 @@ One phone app runs three training programmes. **Upper, Lower, Push, Pull, Legs**
 | Today | This day's session, set by set, with targets, rest timer and the "Next set" button |
 | Plans | **Plan:** the programme, day by day, plus its guide. **Blocks:** on Upper, Lower, Push, Pull, Legs: easy weeks and the way back to blocks. On Heavy Duty and Powerbuilding: the calendar of blocks, easy weeks, past blocks, and the way to Upper, Lower, Push, Pull, Legs |
 | History | Pick the plan at the top: Heavy Duty, Powerbuilding or Upper Lower (the plan you are on is chosen for you). **Progress:** estimated max, heaviest set and reps, each on its own chart. **Week log:** every logged week |
-| Settings | Theme (5 colour sets), light, dark or match phone, extra contrast, plan schedule |
+| Settings | Theme (5 colour sets), light, dark or match phone, extra contrast, plan schedule. **About this app:** the version on screen and the version of the offline copy, and whether it is saved |
 | Week options | Export this week, Load last week, Start new week, Restore from backup |
+
+### Updates (from 2026-12-14.1)
+- The app always opens from the copy saved on your phone, with or without signal. It never waits on the network to open.
+- A new version downloads in the background and installs itself; there is no Update button to tap.
+- The page is never reloaded while you use it. When a new version has taken over, a bar says "The app has updated" with **Reopen now**; your logs are already saved, so reopening is safe. Or just keep going: you get the new version the next time you open the app.
+- If the phone clears the saved copy, the next opening uses the network once and saves a copy again.
+- The one exception is the first update from 2026-12-10.1 or older: that version reloads the page by itself once when the fix arrives.
 
 ## 2. How the parts fit together
 
@@ -36,7 +43,9 @@ One phone app runs three training programmes. **Upper, Lower, Push, Pull, Legs**
 | `src/build/config.json` | The repo | Settings, including `appVersion` |
 | `src/build/build.py` | The repo | Assembles everything into the published files (Concepts handbook, entry 23) |
 | `index.html`, `sw.js`, `theme.css` at the top of the repo | The repo, published by GitHub Pages | The app as the phone receives it. Never edited by hand: always rebuilt |
-| `src/tests/` | The repo | 46 automated test scripts, run with `python3 src/tests/run.py` (Concepts handbook, entry 24) |
+| `sw.js` (built from `src/build/sw.template.js`) | The repo, published | The offline helper: keeps a saved copy so the app opens with no signal, and installs updates (see Updates below) |
+| `docs/debug-log.md` | The repo | Every bug found: symptom, cause, fix and the test that guards it |
+| `src/tests/` | The repo | 48 automated test scripts, run with `python3 src/tests/run.py` (Concepts handbook, entry 24) |
 | `docs/brief-ulppl.md`, `docs/decisions/` | The repo | The Brief for the new plan and the decisions behind it (ADR 0002) |
 | `src/HANDOVER.md` | The repo | The detailed technical record of every version, for Claude and developers |
 | Your logs | Your phone's browser storage | Everything you have logged. Not on any server |

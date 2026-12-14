@@ -137,6 +137,16 @@
     "id": "lowinc",
     "label": "Low incline (about 30°)"
    }
+  ],
+  "SQUAT": [
+   {
+    "id": "back",
+    "label": "Back squat"
+   },
+   {
+    "id": "zercher",
+    "label": "Zercher squat"
+   }
   ]
  },
  "days": [
@@ -279,7 +289,7 @@
    "items": [
     {
      "id": "ul-d2-squat",
-     "name": "Back Squat",
+     "name": "Back or Zercher Squat",
      "style": "strength",
      "kind": "top",
      "log": "lift",
@@ -290,14 +300,15 @@
      "left": "2",
      "addKg": 5,
      "rest": "3–4 min",
-     "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. Set safety pins.",
+     "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. Set safety pins. Zercher: bar in the crook of your elbows. Each version keeps its own numbers.",
      "swap": "safety-bar or Smith squat",
      "backoff": {
       "sets": 1,
       "reps": "5",
       "pct": 10,
       "label": "Back-off"
-     }
+     },
+     "variants": "SQUAT"
     },
     {
      "id": "ul-d2-hexdl",

@@ -101,3 +101,6 @@ Asked for by the owner after Thursday's session (the shortest day) and his chest
 | Fri | DB shrug removed (moved to Thursday) | Back to about 60 minutes |
 
 Built with it: strength-style exercises can have variations; `ulVariantPins` marks old unmarked logs with the variation they were done on, once per device.
+
+## Change 5 (14 December 2026)
+Tuesday's squat offers back squat or Zercher squat (`SQUAT` variations on `ul-d2-squat`), each with its own numbers. Back squat stays the first version, so squat logs saved before the change stay back-squat logs. A first Zercher target comes from Heavy Duty's Zercher squat. Asked for by the owner on 13 December 2026 as part of the variation lists; brought forward with the update fix (see `docs/debug-log.md`).

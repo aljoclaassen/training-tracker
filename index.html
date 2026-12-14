@@ -1879,8 +1879,8 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!-- UPDATE BANNER: shown when a new version of the app has downloaded -->
 <div class="update-bar" id="update-bar" role="status" hidden>
-  <p class="update-bar__text">A new version of the app is ready.</p>
-  <button type="button" class="button button--primary" id="button-update">Update now</button>
+  <p class="update-bar__text">The app has updated. Your logs are saved. Reopen to use the new version.</p>
+  <button type="button" class="button button--primary" id="button-update">Reopen now</button>
 </div>
 
 <!-- =====================================================================
@@ -1947,6 +1947,10 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
         <label class="choice"><input type="radio" name="layout" value="2"><span class="choice__text"><strong>Two side by side</strong><span class="small muted">More on screen at once.</span></span></label>
         <label class="choice"><input type="radio" name="layout" value="1"><span class="choice__text"><strong>One per row</strong><span class="small muted">Bigger and simpler.</span></span></label>
       </fieldset>
+    </section>
+    <section class="dialog__section" aria-labelledby="settings-about-title">
+      <h3 id="settings-about-title">About this app</h3>
+      <p class="small muted" id="settings-about-status" aria-live="polite">Version checking…</p>
     </section>
     <div class="dialog__actions"><button type="button" class="button button--primary" data-close>Done</button></div>
   </div>
@@ -2115,7 +2119,7 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
    ===================================================================== */
 const CONFIG = {
  "appId": "heavy-duty-tracker",
- "appVersion": "2026-12-10.1",
+ "appVersion": "2026-12-14.1",
  "dataVersion": 2,
  "readableVersions": [
   1,
@@ -3273,18 +3277,28 @@ const CONFIG = {
    {
     "ul": "ul-d2-squat",
     "mode": "top",
-    "from": [
-     {
-      "plan": "pb",
-      "id": "pb-d1-squat"
-     },
-     {
-      "plan": "hd",
-      "id": "d1-1",
-      "variant": "back"
-     }
-    ],
-    "factor": 1
+    "from": [],
+    "factor": 1,
+    "byVariant": {
+     "back": [
+      {
+       "plan": "pb",
+       "id": "pb-d1-squat"
+      },
+      {
+       "plan": "hd",
+       "id": "d1-1",
+       "variant": "back"
+      }
+     ],
+     "zercher": [
+      {
+       "plan": "hd",
+       "id": "d1-1",
+       "variant": "zercher"
+      }
+     ]
+    }
    },
    {
     "ul": "ul-d2-hexdl",
@@ -6257,6 +6271,16 @@ const PROGRAMME = {
       "id": "lowinc",
       "label": "Low incline (about 30°)"
      }
+    ],
+    "SQUAT": [
+     {
+      "id": "back",
+      "label": "Back squat"
+     },
+     {
+      "id": "zercher",
+      "label": "Zercher squat"
+     }
     ]
    },
    "days": [
@@ -6399,7 +6423,7 @@ const PROGRAMME = {
      "items": [
       {
        "id": "ul-d2-squat",
-       "name": "Back Squat",
+       "name": "Back or Zercher Squat",
        "style": "strength",
        "kind": "top",
        "log": "lift",
@@ -6410,14 +6434,15 @@ const PROGRAMME = {
        "left": "2",
        "addKg": 5,
        "rest": "3–4 min",
-       "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. Set safety pins.",
+       "notes": "Ramp up to the top set: empty bar × 8, then 50% × 5, 70% × 3 and 85% × 1–2 of today's top-set weight. Set safety pins. Zercher: bar in the crook of your elbows. Each version keeps its own numbers.",
        "swap": "safety-bar or Smith squat",
        "backoff": {
         "sets": 1,
         "reps": "5",
         "pct": 10,
         "label": "Back-off"
-       }
+       },
+       "variants": "SQUAT"
       },
       {
        "id": "ul-d2-hexdl",
@@ -9729,7 +9754,7 @@ function lastNoteHTML(lw, item){
   if (lw.missed && lw.missed.on && lw.missed.madeUp) return '<p class="small muted">Last week: missed on the day, made up on Day ' + esc(lw.missed.madeUp.day) + ".</p>";
   if (lw.missed && lw.missed.on) return '<p class="small muted">Last week: missed (' + esc((CONFIG.missedReasons[lw.missed.reason] || "no reason given").toLowerCase()) + ").</p>";
   if (lw.replaced && lw.replacement) return '<p class="small muted">Last week: swapped for ' + esc(lw.replacement.name || "an unnamed exercise") + ".</p>";
-  if (lw.otherVariant){ const v = item.variants.filter(x => x.id === lw.otherVariant)[0]; return '<p class="small muted">Last week you did ' + esc(v ? v.label.toLowerCase() : "another version") + ", so this one has no targets yet.</p>"; }
+  if (lw.otherVariant){ const v = item.variants.filter(x => x.id === lw.otherVariant)[0]; return '<p class="small muted">Last week you did ' + esc(v ? v.label.toLowerCase() : "another version") + ". This version keeps its own numbers.</p>"; }
   if (lw.fromHistory) return '<p class="small muted">Targets from your last session of this, ' + esc(fmtDate(lw.histDate)) + ".</p>";
   return "";
 }
@@ -10885,6 +10910,7 @@ $("#button-settings").addEventListener("click", () => {
   $("#settings-schedule-now").textContent = state.cycle ? "Now: " + PLAN_NAMES[c.plan] + ", " + weekLabel(c.plan, c.now) + "." : "Not set up yet.";
   $("#button-switch-now").textContent = "Switch to " + PLAN_NAMES[otherPlan(c.plan)] + " now";
   $("#button-switch-now").disabled = !state.cycle;
+  showOfflineStatus();
   openDialog($("#dialog-settings"));
 });
 $("#settings-start").addEventListener("change", () => readStart("#settings-start", "#settings-start-note", "#settings-start-error"));
@@ -11550,24 +11576,41 @@ $("#button-restore-go").addEventListener("click", () => {
 
 /* ---------- 3.15 Offline use and updates ----------
    On a web address (not a saved file), sw.js keeps a copy of the app so it opens with no signal.
-   When a newer version downloads, the update bar asks before switching. */
+   Since 2026-12-14.1 a new version installs itself (see sw.js). The page is never reloaded under you: when a new
+   version takes over, the bar says so and you choose when to reopen. Settings shows which version is running. */
 function setupOffline(){
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
-  let reloading = false;
-  const offer = worker => {
+  const sw = navigator.serviceWorker;
+  const hadHelper = !!sw.controller;
+  sw.addEventListener("controllerchange", () => {
+    if (!hadHelper) return;   // first install on this phone: nothing to announce
     $("#update-bar").hidden = false;
-    $("#button-update").onclick = () => { $("#button-update").disabled = true; worker.postMessage("skip-waiting"); };
-  };
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloading){ reloading = true; location.reload(); } });
-  navigator.serviceWorker.register("sw.js").then(reg => {
-    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    $("#button-update").onclick = () => { save(); location.reload(); };
+    showOfflineStatus();
+  });
+  sw.register("sw.js").then(reg => {
+    // A helper from version 2026-12-10.1 or older may still be waiting for a tap: let it take over by itself.
+    if (reg.waiting) reg.waiting.postMessage("skip-waiting");
     reg.addEventListener("updatefound", () => {
       const w = reg.installing;
-      if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
+      if (w) w.addEventListener("statechange", () => { if (w.state === "installed") w.postMessage("skip-waiting"); });
     });
     // Check for a new version each time the app comes back into view
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
   }).catch(() => {});
+}
+// Settings, About this app: the version on screen, and the version and copy the offline helper holds.
+function showOfflineStatus(){
+  const out = $("#settings-about-status"); if (!out) return;
+  const page = "Version " + CONFIG.appVersion + ".";
+  const sw = navigator.serviceWorker;
+  if (!sw || !sw.controller){ out.textContent = page + " Offline copy: not set up on this device."; return; }
+  const ch = new MessageChannel(); let answered = false;
+  ch.port1.onmessage = e => { answered = true;
+    out.textContent = page + " Offline copy: version " + e.data.version + (e.data.saved ? ", saved." : ", not saved yet.");
+  };
+  sw.controller.postMessage("status", [ch.port2]);
+  setTimeout(() => { if (!answered) out.textContent = page + " Offline copy: an older helper is running; it is replaced the next time you open the app."; }, 1500);
 }
 setupOffline();
 
