@@ -450,7 +450,7 @@ function lastNoteHTML(lw, item){
   if (lw.missed && lw.missed.on && lw.missed.madeUp) return '<p class="small muted">Last week: missed on the day, made up on Day ' + esc(lw.missed.madeUp.day) + ".</p>";
   if (lw.missed && lw.missed.on) return '<p class="small muted">Last week: missed (' + esc((CONFIG.missedReasons[lw.missed.reason] || "no reason given").toLowerCase()) + ").</p>";
   if (lw.replaced && lw.replacement) return '<p class="small muted">Last week: swapped for ' + esc(lw.replacement.name || "an unnamed exercise") + ".</p>";
-  if (lw.otherVariant){ const v = item.variants.filter(x => x.id === lw.otherVariant)[0]; return '<p class="small muted">Last week you did ' + esc(v ? v.label.toLowerCase() : "another version") + ", so this one has no targets yet.</p>"; }
+  if (lw.otherVariant){ const v = item.variants.filter(x => x.id === lw.otherVariant)[0]; return '<p class="small muted">Last week you did ' + esc(v ? v.label.toLowerCase() : "another version") + ". This version keeps its own numbers.</p>"; }
   if (lw.fromHistory) return '<p class="small muted">Targets from your last session of this, ' + esc(fmtDate(lw.histDate)) + ".</p>";
   return "";
 }
@@ -1606,6 +1606,7 @@ $("#button-settings").addEventListener("click", () => {
   $("#settings-schedule-now").textContent = state.cycle ? "Now: " + PLAN_NAMES[c.plan] + ", " + weekLabel(c.plan, c.now) + "." : "Not set up yet.";
   $("#button-switch-now").textContent = "Switch to " + PLAN_NAMES[otherPlan(c.plan)] + " now";
   $("#button-switch-now").disabled = !state.cycle;
+  showOfflineStatus();
   openDialog($("#dialog-settings"));
 });
 $("#settings-start").addEventListener("change", () => readStart("#settings-start", "#settings-start-note", "#settings-start-error"));
@@ -2271,24 +2272,41 @@ $("#button-restore-go").addEventListener("click", () => {
 
 /* ---------- 3.15 Offline use and updates ----------
    On a web address (not a saved file), sw.js keeps a copy of the app so it opens with no signal.
-   When a newer version downloads, the update bar asks before switching. */
+   Since 2026-12-14.1 a new version installs itself (see sw.js). The page is never reloaded under you: when a new
+   version takes over, the bar says so and you choose when to reopen. Settings shows which version is running. */
 function setupOffline(){
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
-  let reloading = false;
-  const offer = worker => {
+  const sw = navigator.serviceWorker;
+  const hadHelper = !!sw.controller;
+  sw.addEventListener("controllerchange", () => {
+    if (!hadHelper) return;   // first install on this phone: nothing to announce
     $("#update-bar").hidden = false;
-    $("#button-update").onclick = () => { $("#button-update").disabled = true; worker.postMessage("skip-waiting"); };
-  };
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloading){ reloading = true; location.reload(); } });
-  navigator.serviceWorker.register("sw.js").then(reg => {
-    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    $("#button-update").onclick = () => { save(); location.reload(); };
+    showOfflineStatus();
+  });
+  sw.register("sw.js").then(reg => {
+    // A helper from version 2026-12-10.1 or older may still be waiting for a tap: let it take over by itself.
+    if (reg.waiting) reg.waiting.postMessage("skip-waiting");
     reg.addEventListener("updatefound", () => {
       const w = reg.installing;
-      if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
+      if (w) w.addEventListener("statechange", () => { if (w.state === "installed") w.postMessage("skip-waiting"); });
     });
     // Check for a new version each time the app comes back into view
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
   }).catch(() => {});
+}
+// Settings, About this app: the version on screen, and the version and copy the offline helper holds.
+function showOfflineStatus(){
+  const out = $("#settings-about-status"); if (!out) return;
+  const page = "Version " + CONFIG.appVersion + ".";
+  const sw = navigator.serviceWorker;
+  if (!sw || !sw.controller){ out.textContent = page + " Offline copy: not set up on this device."; return; }
+  const ch = new MessageChannel(); let answered = false;
+  ch.port1.onmessage = e => { answered = true;
+    out.textContent = page + " Offline copy: version " + e.data.version + (e.data.saved ? ", saved." : ", not saved yet.");
+  };
+  sw.controller.postMessage("status", [ch.port2]);
+  setTimeout(() => { if (!answered) out.textContent = page + " Offline copy: an older helper is running; it is replaced the next time you open the app."; }, 1500);
 }
 setupOffline();
 

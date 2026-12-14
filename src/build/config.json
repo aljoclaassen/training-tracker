@@ -1,6 +1,6 @@
 {
   "appId": "heavy-duty-tracker",
-  "appVersion": "2026-12-10.1",
+  "appVersion": "2026-12-14.1",
   "dataVersion": 2,
   "readableVersions": [
     1,
@@ -1158,18 +1158,28 @@
       {
         "ul": "ul-d2-squat",
         "mode": "top",
-        "from": [
-          {
-            "plan": "pb",
-            "id": "pb-d1-squat"
-          },
-          {
-            "plan": "hd",
-            "id": "d1-1",
-            "variant": "back"
-          }
-        ],
-        "factor": 1
+        "from": [],
+        "factor": 1,
+        "byVariant": {
+          "back": [
+            {
+              "plan": "pb",
+              "id": "pb-d1-squat"
+            },
+            {
+              "plan": "hd",
+              "id": "d1-1",
+              "variant": "back"
+            }
+          ],
+          "zercher": [
+            {
+              "plan": "hd",
+              "id": "d1-1",
+              "variant": "zercher"
+            }
+          ]
+        }
       },
       {
         "ul": "ul-d2-hexdl",

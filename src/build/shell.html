@@ -809,8 +809,8 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!-- UPDATE BANNER: shown when a new version of the app has downloaded -->
 <div class="update-bar" id="update-bar" role="status" hidden>
-  <p class="update-bar__text">A new version of the app is ready.</p>
-  <button type="button" class="button button--primary" id="button-update">Update now</button>
+  <p class="update-bar__text">The app has updated. Your logs are saved. Reopen to use the new version.</p>
+  <button type="button" class="button button--primary" id="button-update">Reopen now</button>
 </div>
 
 <!-- =====================================================================
@@ -877,6 +877,10 @@ body.has-hazard{ padding-bottom: calc(var(--size-nav) + var(--size-input) + var(
         <label class="choice"><input type="radio" name="layout" value="2"><span class="choice__text"><strong>Two side by side</strong><span class="small muted">More on screen at once.</span></span></label>
         <label class="choice"><input type="radio" name="layout" value="1"><span class="choice__text"><strong>One per row</strong><span class="small muted">Bigger and simpler.</span></span></label>
       </fieldset>
+    </section>
+    <section class="dialog__section" aria-labelledby="settings-about-title">
+      <h3 id="settings-about-title">About this app</h3>
+      <p class="small muted" id="settings-about-status" aria-live="polite">Version checking…</p>
     </section>
     <div class="dialog__actions"><button type="button" class="button button--primary" data-close>Done</button></div>
   </div>

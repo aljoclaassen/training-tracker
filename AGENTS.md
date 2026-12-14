@@ -15,3 +15,6 @@ handbook in the `build-standards` repo.
 - **Writing:** South African English, UK spelling, dates like 6 December 2026.
 - **Plans:** a built exercise's `plan` field is its style ("hd" or "pb"); the plan it belongs to is `EXERCISES[id].plan`.
   "Is a plan set up?" is `planReady()`, not `state.cycle`. See ADR 0002.
+- **Offline helper (`src/build/sw.template.js`):** opening the app must never wait on the network, updates install
+  themselves, and the page is never reloaded by the app. Its rules are at the top of the file; see
+  `docs/debug-log.md`, 14 December 2026, and keep `src/tests/p6/offline_update.py` passing.
