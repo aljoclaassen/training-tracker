@@ -104,3 +104,6 @@ Built with it: strength-style exercises can have variations; `ulVariantPins` mar
 
 ## Change 5 (14 December 2026)
 Tuesday's squat offers back squat or Zercher squat (`SQUAT` variations on `ul-d2-squat`), each with its own numbers. Back squat stays the first version, so squat logs saved before the change stay back-squat logs. A first Zercher target comes from Heavy Duty's Zercher squat. Asked for by the owner on 13 December 2026 as part of the variation lists; brought forward with the update fix (see `docs/debug-log.md`).
+
+## Change 6 (15 December 2026)
+After the Push day audit of 15 December 2026, the owner moved the seated DB shoulder press before the lateral raise and separated them: no superset. The press now gets fresh shoulders and its own 2-minute rest; the lateral raise follows with 60–90 s between sets. The triceps pair is relabelled B. Same ids, so all history is kept.
