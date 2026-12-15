@@ -7,7 +7,7 @@
       Update, and the page is never reloaded under you; the new version shows the next time you open the app.
    3. Old copies are deleted only after the new copy is confirmed complete.
    4. If the phone has cleared every saved copy, the next opening comes from the network and is saved again. */
-const VERSION = "2026-12-15.1";
+const VERSION = "2026-12-16.1";
 const CACHE = "training-tracker-" + VERSION;
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 const MATCH = {ignoreSearch: true, ignoreVary: true};
