@@ -406,7 +406,7 @@
    "title": "Push",
    "style": "hd",
    "weekType": "normal",
-   "time": "about 60 min",
+   "time": "about 60–65 min",
    "items": [
     {
      "id": "ul-d3-dips",
@@ -451,24 +451,6 @@
      "variants": "INCPRESS"
     },
     {
-     "id": "ul-d3-lat",
-     "name": "DB Lateral Raise",
-     "style": "hd",
-     "equip": "Dumbbells",
-     "sets": "1W + 2",
-     "reps": "10 @ 60% → 8–10 @ 100%",
-     "rest": "None into the press; 2 min before set 2",
-     "notes": "Lateral warm-up into press warm-up, then lateral working 1 straight into the press. Rest 2 minutes, then lateral working 2 on its own. Same weight on both working sets; go up when both reach 10.",
-     "swap": "cable lateral raise",
-     "pair": "B1",
-     "rows": [
-      "Warm-up",
-      "Working 1, into the press",
-      "Working 2, after the press"
-     ],
-     "sameWeight": true
-    },
-    {
      "id": "ul-d3-dbpress",
      "name": "Seated DB Shoulder Press",
      "style": "hd",
@@ -476,9 +458,25 @@
      "sets": "1W + 1",
      "reps": "10 @ 60% → 6–8 @ 100%",
      "rest": "2 min",
-     "notes": "",
-     "swap": "machine shoulder press",
-     "pair": "B2"
+     "notes": "On its own, before the lateral raise: press first while your shoulders are fresh enough to push weight. Each arm works on its own.",
+     "swap": "machine shoulder press"
+    },
+    {
+     "id": "ul-d3-lat",
+     "name": "DB Lateral Raise",
+     "style": "hd",
+     "equip": "Dumbbells",
+     "sets": "1W + 2",
+     "reps": "10 @ 60% → 8–10 @ 100%",
+     "rest": "60–90 s",
+     "notes": "On its own, after the shoulder press. Same weight on both working sets; go up when both reach 10. Lean a little forward, lead with the elbows, stop at shoulder height, lower slowly.",
+     "swap": "cable lateral raise",
+     "rows": [
+      "Warm-up",
+      "Working 1",
+      "Working 2"
+     ],
+     "sameWeight": true
     },
     {
      "id": "ul-d3-ohext",
@@ -490,7 +488,7 @@
      "rest": "None",
      "notes": "Superset into the pushdown. Deep stretch, elbows in.",
      "swap": "cable overhead extension",
-     "pair": "C1",
+     "pair": "B1",
      "variants": "OHEXT"
     },
     {
@@ -503,7 +501,7 @@
      "rest": "None",
      "notes": "No warm-up: the extension has warmed your triceps.",
      "swap": "machine pushdown",
-     "pair": "C2",
+     "pair": "B2",
      "variants": "PUSHDOWN"
     }
    ]

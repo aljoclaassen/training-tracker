@@ -8,7 +8,7 @@ def check(n, ok, info=""):
 EXPECT = {
  1: ["Bench Press, then Close-Grip Back-off", "Weighted Close-Grip Palm-Up Chin-up", "Standing Overhead Press", "DB Chest Press: Flat or Low Incline", "Pendlay Row", "Flat DB Fly or Pec Deck", "DB Lateral Raise"],
  2: ["Back or Zercher Squat", "Hex-Bar Deadlift", "DB Reverse Lunge", "Single-Leg Standing Leg Curl", "Standing Calf Raise", "Abs: your choice, to failure"],
- 3: ["Weighted Dips", "DB Incline Fly", "Incline Press: Dumbbells or Barbell", "DB Lateral Raise", "Seated DB Shoulder Press", "Overhead Tricep Extension", "Tricep Pushdown"],
+ 3: ["Weighted Dips", "DB Incline Fly", "Incline Press: Dumbbells or Barbell", "Seated DB Shoulder Press", "DB Lateral Raise", "Overhead Tricep Extension", "Tricep Pushdown"],
  4: ["Close-Grip Palms-Up Pulldown", "Barbell Bent-over Row, Underhand", "One-Arm DB Row", "Rear-Delt Fly: Dumbbells or Machine", "DB Shrug", "Weighted Back Extension", "Standing Barbell Curl", "DB Hammer Curl", "DB Lateral Raise", "Abs: your choice, to failure"],
  5: ["Hack Squat", "Leg Press", "DB Bulgarian Split Squat", "DB Romanian Deadlift", "Seated Calf Raise", "Standing Calf Raise", "Suitcase Carry", "Nordic Hamstring Curl"]}
 with sync_playwright() as p:
@@ -32,7 +32,9 @@ with sync_playwright() as p:
     check("bench back-off is close grip, 10% lighter", days[1]["items"][0]["backoff"] == {"sets": 1, "reps": "5–6", "pct": 10, "label": "Close-grip back-off"})
     check("dips first on Wednesday, no superset", days[3]["items"][0]["id"] == "ul-d3-dips" and not days[3]["items"][0].get("pair"))
     pairs = [(i["id"], i.get("pair")) for i in days[3]["items"] if i.get("pair")]
-    check("Wednesday pairs A, B, C", [p for _, p in pairs] == ["A1", "A2", "B1", "B2", "C1", "C2"], pairs)
+    check("Wednesday pairs: A (fly into incline press) and B (extension into pushdown)", pairs == [("ul-d3-incfly", "A1"), ("ul-d3-incpress", "A2"), ("ul-d3-ohext", "B1"), ("ul-d3-pushdown", "B2")], pairs)
+    w = [i["id"] for i in days[3]["items"]]
+    check("shoulder press on its own before the lateral raise (15 December 2026)", w.index("ul-d3-dbpress") + 1 == w.index("ul-d3-lat"), w)
     check("variations exist for every variants key", all(i["variants"] in ul["variants"] for i in items if i.get("variants")))
     idx = pg.evaluate("Object.keys(EXERCISES).filter(k => EXERCISES[k].plan === 'ul').length")
     check("all 38 exercises indexed under plan ul", idx == 38, idx)

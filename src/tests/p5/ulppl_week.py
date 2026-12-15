@@ -23,7 +23,7 @@ with sync_playwright() as p:
     S = pg.evaluate("""() => ctx().sessions.map(s => ({n: s.n, title: s.title, groups: s.groups.map(g => ({pair: g.pair, items: g.items.map(i => i.id + ':' + i.plan + ':' + i.rows.map(r => r.label).join('/'))}))}))""")
     by = {s["n"]: s for s in S}
     check("five sessions", [s["title"] for s in S] == ["Upper", "Lower", "Push", "Pull", "Legs"])
-    check("Wednesday: dips alone first, then supersets A, B, C", [g["pair"] for g in by[3]["groups"]] == [None, "A", "B", "C"], [g["pair"] for g in by[3]["groups"]])
+    check("Wednesday: dips alone, superset A, shoulder press alone, lateral raise alone, superset B", [g["pair"] for g in by[3]["groups"]] == [None, "A", None, None, "B"], [g["pair"] for g in by[3]["groups"]])
     check("incline press rows", "ul-d3-incpress:hd:Warm-up 1/Warm-up 2/Working" in by[3]["groups"][1]["items"], by[3]["groups"][1])
     check("dips rows: bodyweight warm-up, two working sets", by[3]["groups"][0]["items"] == ["ul-d3-dips:hd:Warm-up, bodyweight/Working 1, stop 1 short/Working 2, to failure"], by[3]["groups"][0])
     flat = {i.split(":")[0]: i for s in S for g in s["groups"] for i in g["items"]}
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     check("one-arm row per arm", flat["ul-d4-onearm"].endswith("Left arm/Right arm"), flat["ul-d4-onearm"])
     check("carry: three sets, strength style", flat["ul-d5-carry"] == "ul-d5-carry:pb:Set 1/Set 2/Set 3", flat["ul-d5-carry"])
     check("lunge: two sets", flat["ul-d2-lunge"] == "ul-d2-lunge:pb:Set 1/Set 2", flat["ul-d2-lunge"])
-    check("Wednesday shows three superset blocks on Today", pg.locator(".pair-group").count() == 3, pg.locator(".pair-group").count())
+    check("Wednesday shows two superset blocks on Today", pg.locator(".pair-group").count() == 2, pg.locator(".pair-group").count())
     units = pg.evaluate("() => { const c = ctx(); return ['ul-d3-pushdown','ul-d5-hack','ul-d2-calf','ul-d5-calf','ul-d5-carry','ul-d4-pulldown','ul-d5-legpress'].map(id => unitOf(c.slot.units, itemOf(c, id))); }")
     check("units: pushdown plates, hack kg, calves plates, carry kg, pulldown plates", units == ["plates", "kg", "plates", "plates", "kg", "plates", "kg"], units)
     pg.evaluate(LOG, {

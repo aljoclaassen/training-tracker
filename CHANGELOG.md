@@ -3,6 +3,10 @@
 Newest first. Versions are the release date plus a number for that day (see `docs/guide.md`). Releases before
 2026-12-06.1 are recorded in `src/HANDOVER.md` (written after the fact).
 
+## [2026-12-15.1] - 2026-12-15
+### Changed
+- Wednesday: the seated DB shoulder press now comes before the lateral raise, and the two are no longer a superset. Each has its own rest (press 2 min, lateral raise 60–90 s). The triceps pair is now pair B. Session about 60–65 min.
+
 ## [2026-12-14.1] - 2026-12-14
 ### Fixed
 - After an update, the app could open to a white screen whenever the phone had signal (it opened instantly in airplane mode), and kept offering "Update" when nothing new had been published. The offline helper now always opens the app from the saved copy, falls back to any older saved copy, saves the copy again if the phone clears it, and only replaces the old copy once the new one is complete. See `docs/debug-log.md`.
