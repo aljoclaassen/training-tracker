@@ -1,6 +1,6 @@
-"""Upper, Lower, Push, Pull, Legs, change 1 (8 December 2026): ab work as a tick, per-leg standing curl rows, Nordic
-levels and hammer-curl variations keep their own numbers, back extension first target, and old logs of the retired
-ab wheel and hanging leg raise don't break anything."""
+"""Upper, Lower, Push, Pull, Legs, change 1 (8 December 2026): ab work as a tick, per-leg standing curl rows,
+hammer-curl variations keep their own numbers, back extension first target, and old logs of the retired ab wheel,
+hanging leg raise and Nordic (retired 16 December 2026) don't break anything."""
 import datetime
 from playwright.sync_api import sync_playwright
 URL = "file:///tmp/claude-0/-home-claude/254544d4-b786-5ad2-a8ac-aef5d5b30988/scratchpad/site/new.html"
@@ -24,7 +24,8 @@ with sync_playwright() as p:
       state.cycle = {start: '2026-10-05', first: 'hd', lengths: []};
       state.lastWeek = {weekStart: '2026-11-23', entries: {'d3-8': {unit: 'kg', sets: [{reps: '8', kg: '20'}]}, 'd2-10': {variant: 'hammer', unit: 'kg', sets: [{reps: '8', kg: '16'}]}}};
       state.ul.entries['ul-d2-abwheel'] = {sets: [{reps: '12', kg: '0', left: '2'}], doneAt: '2026-12-08'};
-      state.ul.lastWeek = {weekStart: '2026-11-30', entries: {'ul-d5-hlr': {sets: [{reps: '15', kg: '0'}]}}};
+      state.ul.lastWeek = {weekStart: '2026-11-30', entries: {'ul-d5-hlr': {sets: [{reps: '15', kg: '0'}]},
+        'ul-d5-nordic': {variant: 'band', sets: [{reps: '5', kg: '0'}, {reps: '4', kg: '0'}], doneAt: '2026-12-04'}}};
       storageSave(state); }"""); pg.reload()
     check("Tuesday opens", pg.evaluate("ctx().plan") == "ul" and pg.locator("#ex-ul-d2-legcurl").count() == 1)
     rows = pg.evaluate("() => itemOf(ctx(), 'ul-d2-legcurl').rows.map(r => r.label)")
@@ -42,16 +43,13 @@ with sync_playwright() as p:
     check("back extension first target from Heavy Duty 20 × 8: 25.3 ÷ 1.333 → 18 kg for 10 (1 kg steps under 20 kg)", pg.evaluate(TARGET, "ul-d4-backext")[1] == 18, pg.evaluate(TARGET, "ul-d4-backext"))
     check("hammer curl first target from Heavy Duty 16 × 8 → 16 kg for 8", pg.evaluate(TARGET, "ul-d4-hammer")[0] == 16, pg.evaluate(TARGET, "ul-d4-hammer"))
     # Variations keep their own numbers
-    pg.evaluate(LOG, {"ul-d5-nordic": {"variant": "band", "sets": [[5, 0], [5, 0]]}, "ul-d4-hammer": {"variant": "reverse", "sets": [[10, 12]]},
+    pg.evaluate(LOG, {"ul-d4-hammer": {"variant": "reverse", "sets": [[10, 12]]},
       "ul-d2-legcurl": {"sets": [[8, 3, 2], [8, 3, 2], [8, 3, 2], [8, 3, 2]]}})
     pg.evaluate("() => { const c = ctx(); startNewWeek(c.slot, c.plan, c.sessions, c.cycle, c.today, 'x'); storageSave(state); }")
     pg.clock.set_system_time(datetime.datetime(2026, 12, 14, 9, 0, 0)); pg.reload()
     check("standing curl: all four at the top with 2 left → one plate more", pg.evaluate(TARGET, "ul-d2-legcurl") == [4, 4, 4, 4], pg.evaluate(TARGET, "ul-d2-legcurl"))
-    pg.evaluate("() => { const c = ctx(); ensureEntry(c.slot, itemOf(c, 'ul-d4-hammer')).variant = 'hammer'; ensureEntry(c.slot, itemOf(c, 'ul-d5-nordic')).variant = 'lightband'; storageSave(state); }"); pg.reload()
+    pg.evaluate("() => { const c = ctx(); ensureEntry(c.slot, itemOf(c, 'ul-d4-hammer')).variant = 'hammer'; storageSave(state); }"); pg.reload()
     check("hammer curl variation keeps its own first target, not the reverse curl's", pg.evaluate(TARGET, "ul-d4-hammer")[0] == 16, pg.evaluate(TARGET, "ul-d4-hammer"))
-    lb = pg.evaluate("() => { const c = ctx(), it = itemOf(c, 'ul-d5-nordic'), a = rowArgs(c, it); return [it.variant, a.last && (a.last.sets || []).some(isLogged) ? 'carries sets' : 'fresh']; }")
-    check("Nordic level 2 starts fresh; level 1's sets stay with level 1", lb == ["lightband", "fresh"], lb)
-    check("Nordic level 1 history kept", pg.evaluate("() => !!state.ul.varHistory['ul-d5-nordic|band']"))
     # Retired exercises' old logs break nothing
     for tab in ("plan", "history", "train"):
         pg.click('.bottom-nav__button[data-tab="%s"]' % tab); pg.wait_for_timeout(200)

@@ -1,6 +1,6 @@
 # Training tracker: App Guide
 
-What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 7, 15 December 2026, matching app version 2026-12-15.1.
+What the training tracker is, how it is built, and why, in plain language. General ideas (server, browser storage, build script, cache and so on) are explained once in the Concepts handbook in the `build-standards` repo; this guide refers to its entries by number. Version 8, 16 December 2026, matching app version 2026-12-16.1.
 
 **Status:** live and in daily use at https://aljoclaassen.github.io/training-tracker/. A personal project, shared with friends; not Cango Wildlife or BOA Foundation work.
 
@@ -90,8 +90,7 @@ A blend of the two: heavy, explosive strength work early in the week, Heavy Duty
 - **Calves:** Tuesday's standing raise, then on Friday a seated raise followed by one standing set with no warm-up. Standing raises (knees straight) grow the calves more than seated ones.
 - **Friday's quads:** hack squat first, then leg press with the feet higher, so the two press the legs in different ways.
 - **Every leg day has a one-leg exercise:** Tuesday's reverse lunge and single-leg standing curl, Friday's Bulgarian split squat.
-- **Hamstrings both ways:** straightening the hip (hex bar, Romanian deadlift, back extension) and bending the knee (standing curl on Tuesday, the Nordic on Friday).
-- **Nordic levels:** 1 band-assisted, 2 lighter band, 3 lower and push back up, 4 full. Each level is a variation with its own numbers. Move up after 2 × 5 controlled.
+- **Hamstrings both ways:** straightening the hip (hex bar, Romanian deadlift, back extension) and bending the knee (standing curl on Tuesday). The Nordic was removed from Friday on 16 December 2026; its logs stay in History.
 - **Abs** on Tuesday and Thursday: your own mix, each to failure, logged with a tick only. When a movement stops reaching failure within about 15–20 reps, hold more weight.
 - **First targets** come from your Heavy Duty and Powerbuilding logs: estimated max, then the load for this exercise's reps (Pendlay row 90% of the barbell row). After the first week the plan's own numbers take over.
 - **Variations on strength exercises:** a strength exercise can now have variations (the Monday chest press), like Heavy Duty-style ones. When an exercise's first variation changes, old logs saved without a variation are marked once with the one they were done on (`ulVariantPins` in `config.json`), so a pec deck log is never read as a DB fly.

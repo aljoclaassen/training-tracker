@@ -98,24 +98,6 @@
     "label": "Reverse-grip curl (palms down)"
    }
   ],
-  "NORDIC": [
-   {
-    "id": "band",
-    "label": "Level 1: band-assisted"
-   },
-   {
-    "id": "lightband",
-    "label": "Level 2: lighter band"
-   },
-   {
-    "id": "pushback",
-    "label": "Level 3: lower, then push back up"
-   },
-   {
-    "id": "full",
-    "label": "Level 4: full Nordic"
-   }
-  ],
   "REARFLY": [
    {
     "id": "db",
@@ -647,7 +629,7 @@
    "title": "Legs",
    "style": "hd",
    "weekType": "normal",
-   "time": "about 60 min",
+   "time": "about 55 min",
    "items": [
     {
      "id": "ul-d5-hack",
@@ -730,22 +712,6 @@
      "rest": "60 s",
      "notes": "Each set is both sides. Start at about a third of bodyweight. Log the weight of one dumbbell.",
      "swap": "hold still, 30 s each side"
-    },
-    {
-     "id": "ul-d5-nordic",
-     "name": "Nordic Hamstring Curl",
-     "style": "hd",
-     "equip": "Bodyweight, band, foot anchor",
-     "sets": "2 sets",
-     "reps": "3–5 @ 100%",
-     "rest": "90 s",
-     "notes": "Last exercise. Feet anchored, knees on a pad. Lower as slowly as you can and stop each set when you can't control the lowering. Move up a level after 2 × 5 controlled (level 3: when you can lower for 4 to 5 seconds). Log added weight, 0 for bodyweight.",
-     "swap": "lying leg curl",
-     "variants": "NORDIC",
-     "rows": [
-      "Set 1",
-      "Set 2"
-     ]
     }
    ]
   }

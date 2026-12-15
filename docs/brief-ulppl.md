@@ -107,3 +107,6 @@ Tuesday's squat offers back squat or Zercher squat (`SQUAT` variations on `ul-d2
 
 ## Change 6 (15 December 2026)
 After the Push day audit of 15 December 2026, the owner moved the seated DB shoulder press before the lateral raise and separated them: no superset. The press now gets fresh shoulders and its own 2-minute rest; the lateral raise follows with 60–90 s between sets. The triceps pair is relabelled B. Same ids, so all history is kept.
+
+## Change 7 (16 December 2026)
+The owner removed the Nordic curl from Friday. Hamstrings keep the knee-bending standing curl on Tuesday and the hip work (hex bar, Romanian deadlift, back extension). The id `ul-d5-nordic` is retired, so its logs stay in History and old saves keep loading.

@@ -3,6 +3,10 @@
 Newest first. Versions are the release date plus a number for that day (see `docs/guide.md`). Releases before
 2026-12-06.1 are recorded in `src/HANDOVER.md` (written after the fact).
 
+## [2026-12-16.1] - 2026-12-16
+### Removed
+- Friday: the Nordic curl. Its logs stay in History. Friday is about 55 minutes.
+
 ## [2026-12-15.1] - 2026-12-15
 ### Changed
 - Wednesday: the seated DB shoulder press now comes before the lateral raise, and the two are no longer a superset. Each has its own rest (press 2 min, lateral raise 60–90 s). The triceps pair is now pair B. Session about 60–65 min.
